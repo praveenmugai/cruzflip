@@ -1,0 +1,39 @@
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Node
+node_modules/
+
+# Composer
+vendor/
+
+# Build
+dist/
+
+# OS
+Desktop.ini
+
+# Temporary
+*.tmp
+
+# Archives
+*.zip
+
+# PHPUnit
+phpunit.xml
+
+# WordPress
+wp-config.php
+
+# Environment
+.env
