@@ -108,6 +108,20 @@ defined( 'ABSPATH' ) || exit;
 
 			<button
 				type="button"
+				class="cf-toolbar__button cf-toolbar__thumbnails"
+				data-cf-action="thumbnails"
+				aria-label="<?php esc_attr_e( 'Show thumbnails', 'cruzflip' ); ?>"
+				aria-expanded="false"
+				title="<?php esc_attr_e( 'Show thumbnails', 'cruzflip' ); ?>"
+			>
+				<span aria-hidden="true">☷</span>
+				<span class="cf-toolbar__label">
+					<?php esc_html_e( 'Pages', 'cruzflip' ); ?>
+				</span>
+			</button>
+
+			<button
+				type="button"
 				class="cf-toolbar__button cf-toolbar__fullscreen"
 				data-cf-action="fullscreen"
 				aria-label="<?php esc_attr_e( 'Enter fullscreen', 'cruzflip' ); ?>"
@@ -122,6 +136,36 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 
 	</div>
+
+	<aside
+		class="cf-thumbnails"
+		aria-label="<?php esc_attr_e( 'Document pages', 'cruzflip' ); ?>"
+		aria-hidden="true"
+	>
+
+		<div class="cf-thumbnails__header">
+
+			<strong>
+				<?php esc_html_e( 'Pages', 'cruzflip' ); ?>
+			</strong>
+
+			<button
+				type="button"
+				class="cf-thumbnails__close"
+				data-cf-thumbnail-close
+				aria-label="<?php esc_attr_e( 'Close thumbnails', 'cruzflip' ); ?>"
+				title="<?php esc_attr_e( 'Close thumbnails', 'cruzflip' ); ?>"
+			>
+				<span aria-hidden="true">×</span>
+			</button>
+
+		</div>
+
+		<div class="cf-thumbnails__list"></div>
+
+	</aside>
+
+	<div class="cf-thumbnails__backdrop"></div>
 
 	<div class="cf-viewer__body">
 

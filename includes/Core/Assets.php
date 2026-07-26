@@ -69,12 +69,26 @@ final class Assets {
 		);
 
 		/*
+		 * CruzFlip thumbnails.
+		 */
+		wp_enqueue_script(
+			'cruzflip-thumbnails',
+			CRUZFLIP_URL . 'assets/js/thumbnails.js',
+			array( 'cruzflip-pdf-engine' ),
+			CRUZFLIP_VERSION,
+			true
+		);
+
+		/*
 		 * CruzFlip toolbar.
 		 */
 		wp_enqueue_script(
 			'cruzflip-toolbar',
 			CRUZFLIP_URL . 'assets/js/toolbar.js',
-			array(),
+			array(
+				'cruzflip-pdf-engine',
+				'cruzflip-thumbnails',
+			),
 			CRUZFLIP_VERSION,
 			true
 		);
@@ -87,6 +101,7 @@ final class Assets {
 			CRUZFLIP_URL . 'assets/js/viewer.js',
 			array(
 				'cruzflip-pdf-engine',
+				'cruzflip-thumbnails',
 				'cruzflip-toolbar',
 			),
 			CRUZFLIP_VERSION,

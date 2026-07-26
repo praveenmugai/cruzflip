@@ -50,6 +50,14 @@
 				'[data-cf-action="fullscreen"]'
 			);
 
+		/*
+		 * Thumbnail toggle button.
+		 */
+		this.thumbnailsButton =
+			viewer.querySelector(
+				'[data-cf-action="thumbnails"]'
+			);
+
 		this.bindEvents();
 
 		this.update();
@@ -61,6 +69,9 @@
 	CFToolbar.prototype.bindEvents =
 		function () {
 
+			/*
+			 * Previous page.
+			 */
 			if (this.previousButton) {
 
 				this.previousButton.addEventListener(
@@ -71,6 +82,9 @@
 				);
 			}
 
+			/*
+			 * Next page.
+			 */
 			if (this.nextButton) {
 
 				this.nextButton.addEventListener(
@@ -81,6 +95,9 @@
 				);
 			}
 
+			/*
+			 * Zoom out.
+			 */
 			if (this.zoomOutButton) {
 
 				this.zoomOutButton.addEventListener(
@@ -91,6 +108,9 @@
 				);
 			}
 
+			/*
+			 * Zoom in.
+			 */
 			if (this.zoomInButton) {
 
 				this.zoomInButton.addEventListener(
@@ -101,6 +121,9 @@
 				);
 			}
 
+			/*
+			 * Fit to width.
+			 */
 			if (this.fitButton) {
 
 				this.fitButton.addEventListener(
@@ -111,6 +134,9 @@
 				);
 			}
 
+			/*
+			 * Fullscreen.
+			 */
 			if (this.fullscreenButton) {
 
 				this.fullscreenButton.addEventListener(
@@ -121,27 +147,73 @@
 				);
 			}
 
+			/*
+			 * Thumbnail drawer.
+			 */
+			if (this.thumbnailsButton) {
+
+				this.thumbnailsButton.addEventListener(
+					'click',
+					() => {
+
+						if (
+							this.viewer.cruzFlip &&
+							this.viewer.cruzFlip.thumbnails
+						) {
+
+							this.viewer.cruzFlip.thumbnails.toggle();
+						}
+					}
+				);
+			}
+
+			/*
+			 * Page changed.
+			 */
 			this.viewer.addEventListener(
 				'cruzflip:pagechange',
 				() => {
+
 					this.update();
 				}
 			);
 
+			/*
+			 * Zoom changed.
+			 */
 			this.viewer.addEventListener(
 				'cruzflip:zoomchange',
 				() => {
+
 					this.updateZoom();
 				}
 			);
 
+			/*
+			 * Thumbnail drawer changed.
+			 */
+			this.viewer.addEventListener(
+				'cruzflip:thumbnailschange',
+				() => {
+
+					this.updateThumbnailState();
+				}
+			);
+
+			/*
+			 * Fullscreen changed.
+			 */
 			document.addEventListener(
 				'fullscreenchange',
 				() => {
+
 					this.updateFullscreenState();
 				}
 			);
 
+			/*
+			 * Keyboard navigation.
+			 */
 			document.addEventListener(
 				'keydown',
 				(event) => {
@@ -209,6 +281,8 @@
 			}
 
 			this.updateZoom();
+
+			this.updateThumbnailState();
 		};
 
 	/**
@@ -228,6 +302,51 @@
 
 			this.zoomInfo.textContent =
 				zoom + '%';
+		};
+
+	/**
+	 * Update thumbnail button state.
+	 */
+	CFToolbar.prototype.updateThumbnailState =
+		function () {
+
+			if (!this.thumbnailsButton) {
+				return;
+			}
+
+			const thumbnails =
+				this.viewer.cruzFlip &&
+				this.viewer.cruzFlip.thumbnails;
+
+			const isOpen =
+				thumbnails &&
+				thumbnails.isOpen();
+
+			this.thumbnailsButton.classList.toggle(
+				'is-active',
+				!!isOpen
+			);
+
+			this.thumbnailsButton.setAttribute(
+				'aria-expanded',
+				isOpen
+					? 'true'
+					: 'false'
+			);
+
+			this.thumbnailsButton.setAttribute(
+				'aria-label',
+				isOpen
+					? 'Hide thumbnails'
+					: 'Show thumbnails'
+			);
+
+			this.thumbnailsButton.setAttribute(
+				'title',
+				isOpen
+					? 'Hide thumbnails'
+					: 'Show thumbnails'
+			);
 		};
 
 	/**
@@ -294,6 +413,13 @@
 
 			this.fullscreenButton.setAttribute(
 				'aria-label',
+				isFullscreen
+					? 'Exit fullscreen'
+					: 'Enter fullscreen'
+			);
+
+			this.fullscreenButton.setAttribute(
+				'title',
 				isFullscreen
 					? 'Exit fullscreen'
 					: 'Enter fullscreen'

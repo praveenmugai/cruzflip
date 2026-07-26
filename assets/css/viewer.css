@@ -382,4 +382,274 @@
 	.cf-viewer__canvas {
 		min-height: 400px;
 	}
+
+	.cf-thumbnails {
+		top: 50px;
+		width: min(82vw, 260px);
+	}
+
+	.cf-thumbnails__backdrop {
+		inset: 50px 0 0;
+	}
+
+	.cf-thumbnail__preview {
+		width: 140px;
+	}
+
+	.cf-thumbnail__placeholder {
+		min-height: 100px;
+	}
+}
+
+/*
+|--------------------------------------------------------------------------
+| Thumbnail drawer
+|--------------------------------------------------------------------------
+*/
+
+.cf-thumbnails {
+	position: absolute;
+
+	top: 56px;
+	left: 0;
+	bottom: 0;
+
+	z-index: 30;
+
+	width: 220px;
+
+	background: #ffffff;
+
+	border-right: 1px solid var(--cf-border);
+
+	box-shadow:
+		8px 0 25px rgba(0, 0, 0, 0.08);
+
+	transform: translateX(-100%);
+
+	transition:
+		transform 0.25s ease;
+
+	overflow: hidden;
+}
+
+.cf-viewer--thumbnails-open .cf-thumbnails {
+	transform: translateX(0);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Thumbnail header
+|--------------------------------------------------------------------------
+*/
+
+.cf-thumbnails__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+
+	height: 48px;
+
+	padding: 0 12px;
+
+	border-bottom: 1px solid var(--cf-border);
+
+	background: #ffffff;
+
+	font-size: 14px;
+}
+
+.cf-thumbnails__close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+
+	width: 30px;
+	height: 30px;
+
+	padding: 0;
+
+	border: 0;
+	border-radius: 6px;
+
+	background: transparent;
+
+	color: var(--cf-text);
+
+	cursor: pointer;
+
+	font-size: 22px;
+	line-height: 1;
+}
+
+.cf-thumbnails__close:hover {
+	background: var(--cf-hover);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Thumbnail list
+|--------------------------------------------------------------------------
+*/
+
+.cf-thumbnails__list {
+	height: calc(100% - 48px);
+
+	padding: 14px 12px;
+
+	overflow-y: auto;
+	overflow-x: hidden;
+
+	scrollbar-width: thin;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Thumbnail item
+|--------------------------------------------------------------------------
+*/
+
+.cf-thumbnail {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+
+	width: 100%;
+
+	margin: 0 0 14px;
+	padding: 7px;
+
+	border: 1px solid transparent;
+	border-radius: 8px;
+
+	background: transparent;
+
+	color: var(--cf-text);
+
+	cursor: pointer;
+
+	font-family: inherit;
+
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease;
+}
+
+.cf-thumbnail:hover {
+	background: var(--cf-hover);
+}
+
+.cf-thumbnail:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.cf-thumbnail.is-active {
+	background: var(--cf-hover);
+	border-color: currentColor;
+}
+
+.cf-thumbnail__preview {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	width: 130px;
+	min-height: 90px;
+
+	background: #f5f6f7;
+
+	border: 1px solid var(--cf-border);
+
+	border-radius: 3px;
+
+	overflow: hidden;
+
+	box-shadow:
+		0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.cf-thumbnail__placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	width: 100%;
+	min-height: 90px;
+
+	color: var(--cf-muted);
+
+	font-size: 12px;
+}
+
+.cf-thumbnail__canvas {
+	display: block;
+
+	max-width: 100%;
+	height: auto;
+
+	background: #ffffff;
+}
+
+.cf-thumbnail__label {
+	margin-top: 6px;
+
+	color: var(--cf-muted);
+
+	font-size: 12px;
+
+	font-variant-numeric: tabular-nums;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Backdrop
+|--------------------------------------------------------------------------
+*/
+
+.cf-thumbnails__backdrop {
+	position: absolute;
+
+	inset: 56px 0 0;
+
+	z-index: 20;
+
+	background: rgba(0, 0, 0, 0.25);
+
+	opacity: 0;
+	visibility: hidden;
+
+	transition:
+		opacity 0.25s ease,
+		visibility 0.25s ease;
+}
+
+.cf-viewer--thumbnails-open .cf-thumbnails__backdrop {
+	opacity: 1;
+	visibility: visible;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Desktop viewer body adjustment
+|--------------------------------------------------------------------------
+*/
+
+.cf-viewer--thumbnails-open .cf-viewer__body {
+	/*
+	 * Keep the main document centered.
+	 * Drawer overlays rather than permanently
+	 * resizing the PDF.
+	 */
+}
+
+/*
+|--------------------------------------------------------------------------
+| Active toolbar button
+|--------------------------------------------------------------------------
+*/
+
+.cf-toolbar__button.is-active {
+	background: var(--cf-hover);
+	border-color: var(--cf-border);
 }

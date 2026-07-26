@@ -52,8 +52,21 @@
 			await engine.fitWidth();
 
 			/*
-			 * Initialise toolbar after the first
-			 * page has been rendered.
+			 * Initialise thumbnails.
+			 */
+			if (
+				window.CruzFlip.CFThumbnails
+			) {
+
+				viewer.cruzFlip.thumbnails =
+					new window.CruzFlip.CFThumbnails(
+						viewer,
+						engine
+					);
+			}
+
+			/*
+			 * Initialise toolbar.
 			 */
 			if (
 				window.CruzFlip.CFToolbar
@@ -64,17 +77,6 @@
 						viewer,
 						engine
 					);
-			}
-
-			viewer.dataset.initialized =
-				'true';
-
-			viewer.classList.add(
-				'cf-viewer--loaded'
-			);
-
-			if (loading) {
-				loading.remove();
 			}
 
 		} catch (error) {

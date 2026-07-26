@@ -476,6 +476,17 @@
 				)
 			);
 		};
+		
+	/**
+	 * Get loaded PDF document.
+	 *
+	 * @returns {object|null}
+	 */
+	CFPDFEngine.prototype.getPDF =
+		function () {
+
+			return this.pdf;
+		};
 
 	window.CruzFlip =
 		window.CruzFlip || {};
