@@ -13,10 +13,11 @@ final class Assets {
 	 */
 	public function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ) );
+		add_filter( 'script_loader_tag', array( $this, 'set_module_type' ), 10, 3 );
 	}
 
 	/**
-	 * Enqueue CruzFlip assets.
+	 * Enqueue CruzFlip frontend assets.
 	 *
 	 * @return void
 	 */
@@ -39,12 +40,22 @@ final class Assets {
 			CRUZFLIP_VERSION,
 			true
 		);
+	}
 
-		wp_script_add_data(
-			'cruzflip-viewer',
-			'type',
-			'module'
-		);
+	/**
+	 * Mark CruzFlip's JavaScript as an ES module.
+	 *
+	 * @param string $tag    Script HTML.
+	 * @param string $handle Script handle.
+	 * @param string $src    Script source.
+	 * @return string
+	 */
+	public function set_module_type( $tag, $handle, $src ) {
+		if ( 'cruzflip-viewer' !== $handle ) {
+			return $tag;
+		}
+
+		return '<script type="module" src="' . esc_url( $src ) . '"></script>';
 	}
 
 	/**
