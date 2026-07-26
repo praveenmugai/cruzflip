@@ -1,21 +1,16 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+All notable changes to CruzFlip will be documented in this file.
 
-## [0.1.0] - In Development
+## [0.1.0] - 2026-07-26
 
 ### Added
 
-- Initial plugin structure
-- Bootstrap
-- Autoloader
-- Asset Manager
-- Viewer Engine (work in progress)
-
-### Changed
-
-- N/A
-
-### Fixed
-
-- N/A
+- Initial CruzFlip plugin bootstrap.
+- Lightweight class autoloader.
+- Core plugin singleton.
+- Frontend asset loader.
+- `[cruzflip]` shortcode.
+- Initial viewer template.
+- Base viewer CSS.
+- Initial JavaScript viewer bootstrap.

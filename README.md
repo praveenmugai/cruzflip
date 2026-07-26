@@ -1,63 +1,40 @@
 # CruzFlip
 
-A modern PDF & Flipbook Viewer plugin for WordPress.
+A modern PDF and flipbook viewer for WordPress.
 
-> Lightweight, fast, responsive and built for magazines, newsletters, brochures, annual reports and catalogues.
+CruzFlip is being developed by Cruzbytes Solutions with an internal-first approach. The initial goal is to provide a clean replacement for third-party PDF/flipbook viewers used on client websites.
 
----
+## Current status
 
-## Features
+**Version:** 0.1.0  
+**Stage:** Foundation / early development
 
-- PDF Viewer
-- Flipbook Mode
-- Popup Viewer
-- Embedded Viewer
-- Responsive Design
-- PDF.js Rendering
-- Modern UI
-- Lazy Loading
-- Mobile Friendly
+## Initial goals
 
----
+- PDF viewer
+- Flipbook viewer
+- Embedded display
+- Popup preview
+- Fullscreen mode
+- Responsive/mobile experience
+- Custom viewer toolbar
+- Thumbnail sidebar
 
 ## Requirements
 
 - WordPress 6.8+
 - PHP 8.0+
-- Modern Browser
 
----
+## Development
 
-## Installation
+The plugin currently provides the basic shortcode foundation:
 
-1. Download the plugin.
-2. Upload it to `/wp-content/plugins/`.
-3. Activate the plugin.
-4. Enjoy.
+```text
+[cruzflip pdf="https://example.com/document.pdf"]
+```
 
----
-
-## Development Roadmap
-
-### v0.1.0
-- Plugin Foundation
-- Viewer Engine
-
-### v0.2.0
-- PDF Viewer
-
-### v0.3.0
-- Flipbook Engine
-
-### v1.0.0
-- First Stable Release
-
----
+PDF.js rendering will be added in the next milestone.
 
 ## License
 
 GPL-2.0-or-later
-
----
-
-Developed by Cruzbytes Solutions
