@@ -18,8 +18,6 @@ final class Assets {
 	/**
 	 * Enqueue CruzFlip assets.
 	 *
-	 * Assets are loaded only when a CruzFlip shortcode is present.
-	 *
 	 * @return void
 	 */
 	public function enqueue() {
@@ -40,6 +38,12 @@ final class Assets {
 			array(),
 			CRUZFLIP_VERSION,
 			true
+		);
+
+		wp_script_add_data(
+			'cruzflip-viewer',
+			'type',
+			'module'
 		);
 	}
 
