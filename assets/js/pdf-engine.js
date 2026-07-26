@@ -1,59 +1,58 @@
 /**
- * CruzFlip PDF Engine
- *
- * Handles PDF.js loading and page rendering.
- */
-
-import {
-	getDocument,
-	GlobalWorkerOptions
-} from '../../libraries/pdfjs/build/pdf.mjs';
-
-GlobalWorkerOptions.workerSrc = new URL(
-	'../../libraries/pdfjs/build/pdf.worker.mjs',
-	import.meta.url
-).toString();
-
-/**
  * CruzFlip PDF Engine.
+ *
+ * Uses PDF.js 3.11.174.
  */
-export class CFPDFEngine {
+(function (window) {
+
+	'use strict';
 
 	/**
+	 * CruzFlip PDF engine.
+	 *
 	 * @param {HTMLElement} container Viewer container.
 	 * @param {string} pdfUrl PDF URL.
 	 */
-	constructor( container, pdfUrl ) {
+	function CFPDFEngine(container, pdfUrl) {
+
 		this.container = container;
 		this.pdfUrl = pdfUrl;
 		this.pdf = null;
 		this.currentPage = 1;
 		this.scale = 1.2;
-		this.canvas = null;
-		this.context = null;
 	}
 
 	/**
-	 * Load the PDF.
+	 * Load the PDF document.
 	 *
 	 * @returns {Promise<void>}
 	 */
-	async load() {
+	CFPDFEngine.prototype.load = async function () {
 
-		if ( ! this.pdfUrl ) {
-			throw new Error( 'CruzFlip: PDF URL is missing.' );
+		if (!window.pdfjsLib) {
+			throw new Error(
+				'CruzFlip: PDF.js was not loaded.'
+			);
 		}
 
-		const loadingTask = getDocument( {
-			url: this.pdfUrl,
-			disableAutoFetch: false,
-			disableStream: false
-		} );
+		if (!this.pdfUrl) {
+			throw new Error(
+				'CruzFlip: PDF URL is missing.'
+			);
+		}
 
-		this.pdf = await loadingTask.promise;
+		const loadingTask =
+			window.pdfjsLib.getDocument({
+				url: this.pdfUrl
+			});
 
-		await this.renderPage( this.currentPage );
-	}
+		this.pdf =
+			await loadingTask.promise;
+
+		await this.renderPage(
+			this.currentPage
+		);
+	};
 
 	/**
 	 * Render a PDF page.
@@ -61,94 +60,126 @@ export class CFPDFEngine {
 	 * @param {number} pageNumber Page number.
 	 * @returns {Promise<void>}
 	 */
-	async renderPage( pageNumber ) {
+	CFPDFEngine.prototype.renderPage =
+		async function (pageNumber) {
 
-		if ( ! this.pdf ) {
-			return;
-		}
+			if (!this.pdf) {
+				return;
+			}
 
-		const page = await this.pdf.getPage( pageNumber );
+			const page =
+				await this.pdf.getPage(
+					pageNumber
+				);
 
-		const viewport = page.getViewport( {
-			scale: this.scale
-		} );
+			const viewport =
+				page.getViewport({
+					scale: this.scale
+				});
 
-		const canvas = this.getCanvas();
+			const canvasContainer =
+				this.container.querySelector(
+					'.cf-viewer__canvas'
+				);
 
-		const context = canvas.getContext( '2d', {
-			alpha: false
-		} );
+			if (!canvasContainer) {
+				throw new Error(
+					'CruzFlip: Canvas container not found.'
+				);
+			}
 
-		const devicePixelRatio = window.devicePixelRatio || 1;
+			let canvas =
+				canvasContainer.querySelector(
+					'.cf-page-canvas'
+				);
 
-		canvas.width = Math.floor(
-			viewport.width * devicePixelRatio
-		);
+			if (!canvas) {
 
-		canvas.height = Math.floor(
-			viewport.height * devicePixelRatio
-		);
+				canvas =
+					document.createElement(
+						'canvas'
+					);
 
-		canvas.style.width = `${viewport.width}px`;
-		canvas.style.height = `${viewport.height}px`;
+				canvas.className =
+					'cf-page-canvas';
 
-		context.setTransform(
-			devicePixelRatio,
-			0,
-			0,
-			devicePixelRatio,
-			0,
-			0
-		);
+				canvasContainer.appendChild(
+					canvas
+				);
+			}
 
-		this.canvas = canvas;
-		this.context = context;
+			const context =
+				canvas.getContext(
+					'2d',
+					{
+						alpha: false
+					}
+				);
 
-		await page.render( {
-			canvasContext: context,
-			viewport: viewport
-		} ).promise;
-	}
+			const devicePixelRatio =
+				window.devicePixelRatio || 1;
 
-	/**
-	 * Create/retrieve the page canvas.
-	 *
-	 * @returns {HTMLCanvasElement}
-	 */
-	getCanvas() {
+			canvas.width =
+				Math.floor(
+					viewport.width *
+					devicePixelRatio
+				);
 
-		let canvas = this.container.querySelector(
-			'.cf-page-canvas'
-		);
+			canvas.height =
+				Math.floor(
+					viewport.height *
+					devicePixelRatio
+				);
 
-		if ( ! canvas ) {
-			canvas = document.createElement( 'canvas' );
+			canvas.style.width =
+				viewport.width + 'px';
 
-			canvas.className = 'cf-page-canvas';
+			canvas.style.height =
+				viewport.height + 'px';
 
-			this.container
-				.querySelector( '.cf-viewer__canvas' )
-				.appendChild( canvas );
-		}
+			context.setTransform(
+				devicePixelRatio,
+				0,
+				0,
+				devicePixelRatio,
+				0,
+				0
+			);
 
-		return canvas;
-	}
+			await page.render({
+				canvasContext: context,
+				viewport: viewport
+			}).promise;
+		};
 
 	/**
 	 * Get total page count.
 	 *
 	 * @returns {number}
 	 */
-	getPageCount() {
-		return this.pdf ? this.pdf.numPages : 0;
-	}
+	CFPDFEngine.prototype.getPageCount =
+		function () {
+
+			return this.pdf
+				? this.pdf.numPages
+				: 0;
+		};
 
 	/**
 	 * Get current page.
 	 *
 	 * @returns {number}
 	 */
-	getCurrentPage() {
-		return this.currentPage;
-	}
-}
+	CFPDFEngine.prototype.getCurrentPage =
+		function () {
+
+			return this.currentPage;
+		};
+
+	window.CruzFlip =
+		window.CruzFlip || {};
+
+	window.CruzFlip.CFPDFEngine =
+		CFPDFEngine;
+
+})(window);

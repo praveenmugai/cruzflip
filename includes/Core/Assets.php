@@ -13,7 +13,6 @@ final class Assets {
 	 */
 	public function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ) );
-		add_filter( 'script_loader_tag', array( $this, 'set_module_type' ), 10, 3 );
 	}
 
 	/**
@@ -22,10 +21,14 @@ final class Assets {
 	 * @return void
 	 */
 	public function enqueue() {
+
 		if ( ! $this->page_has_shortcode() ) {
 			return;
 		}
 
+		/*
+		 * CruzFlip styles.
+		 */
 		wp_enqueue_style(
 			'cruzflip-viewer',
 			CRUZFLIP_URL . 'assets/css/viewer.css',
@@ -33,29 +36,55 @@ final class Assets {
 			CRUZFLIP_VERSION
 		);
 
+		/*
+		 * PDF.js.
+		 *
+		 * PDF.js 3.11.174 exposes window.pdfjsLib.
+		 */
 		wp_enqueue_script(
-			'cruzflip-viewer',
-			CRUZFLIP_URL . 'assets/js/viewer.js',
+			'cruzflip-pdfjs',
+			CRUZFLIP_URL . 'libraries/pdfjs/build/pdf.js',
 			array(),
+			'3.11.174',
+			true
+		);
+
+		/*
+		 * Tell PDF.js where its worker is located.
+		 *
+		 * This must execute after pdf.js has loaded.
+		 */
+		wp_add_inline_script(
+			'cruzflip-pdfjs',
+			'window.pdfjsLib.GlobalWorkerOptions.workerSrc = ' .
+			wp_json_encode(
+				CRUZFLIP_URL . 'libraries/pdfjs/build/pdf.worker.js'
+			) .
+			';',
+			'after'
+		);
+
+		/*
+		 * CruzFlip PDF engine.
+		 */
+		wp_enqueue_script(
+			'cruzflip-pdf-engine',
+			CRUZFLIP_URL . 'assets/js/pdf-engine.js',
+			array( 'cruzflip-pdfjs' ),
 			CRUZFLIP_VERSION,
 			true
 		);
-	}
 
-	/**
-	 * Mark CruzFlip's JavaScript as an ES module.
-	 *
-	 * @param string $tag    Script HTML.
-	 * @param string $handle Script handle.
-	 * @param string $src    Script source.
-	 * @return string
-	 */
-	public function set_module_type( $tag, $handle, $src ) {
-		if ( 'cruzflip-viewer' !== $handle ) {
-			return $tag;
-		}
-
-		return '<script type="module" src="' . esc_url( $src ) . '"></script>';
+		/*
+		 * CruzFlip viewer.
+		 */
+		wp_enqueue_script(
+			'cruzflip-viewer',
+			CRUZFLIP_URL . 'assets/js/viewer.js',
+			array( 'cruzflip-pdf-engine' ),
+			CRUZFLIP_VERSION,
+			true
+		);
 	}
 
 	/**
@@ -64,6 +93,7 @@ final class Assets {
 	 * @return bool
 	 */
 	private function page_has_shortcode() {
+
 		if ( ! is_singular() ) {
 			return false;
 		}
@@ -74,6 +104,9 @@ final class Assets {
 			return false;
 		}
 
-		return has_shortcode( $post->post_content, 'cruzflip' );
+		return has_shortcode(
+			$post->post_content,
+			'cruzflip'
+		);
 	}
 }

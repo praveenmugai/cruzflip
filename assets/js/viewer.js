@@ -1,59 +1,65 @@
 /**
- * CruzFlip Viewer
+ * CruzFlip Viewer.
  */
-
-import { CFPDFEngine } from './pdf-engine.js';
-
-(function () {
+(function (window, document) {
 
 	'use strict';
 
 	/**
-	 * Initialise a single CruzFlip viewer.
+	 * Initialise a CruzFlip viewer.
 	 *
 	 * @param {HTMLElement} viewer Viewer element.
 	 */
-	async function initViewer( viewer ) {
+	async function initViewer(viewer) {
 
-		if ( ! viewer ) {
+		if (
+			viewer.dataset.initialized === 'true'
+		) {
 			return;
 		}
 
-		const pdfUrl = viewer.dataset.pdf;
+		const pdfUrl =
+			viewer.dataset.pdf;
 
-		if ( ! pdfUrl ) {
+		if (!pdfUrl) {
+
 			showError(
 				viewer,
-				'CruzFlip: No PDF URL was provided.'
+				'CruzFlip: PDF URL is missing.'
 			);
 
 			return;
 		}
 
-		const loading = viewer.querySelector(
-			'.cf-viewer__loading'
-		);
+		const loading =
+			viewer.querySelector(
+				'.cf-viewer__loading'
+			);
 
 		try {
 
-			const engine = new CFPDFEngine(
-				viewer,
-				pdfUrl
-			);
+			const engine =
+				new window.CruzFlip.CFPDFEngine(
+					viewer,
+					pdfUrl
+				);
 
 			viewer.cruzFlip = {
-				engine
+				engine: engine
 			};
 
 			await engine.load();
 
-			if ( loading ) {
-				loading.remove();
-			}
+			viewer.dataset.initialized =
+				'true';
 
 			viewer.classList.add(
 				'cf-viewer--loaded'
 			);
+
+			if (loading) {
+				loading.remove();
+			}
 
 			updatePageInfo(
 				viewer,
@@ -61,7 +67,7 @@ import { CFPDFEngine } from './pdf-engine.js';
 				engine.getPageCount()
 			);
 
-		} catch ( error ) {
+		} catch (error) {
 
 			console.error(
 				'CruzFlip PDF error:',
@@ -76,29 +82,9 @@ import { CFPDFEngine } from './pdf-engine.js';
 	}
 
 	/**
-	 * Show an error inside the viewer.
-	 *
-	 * @param {HTMLElement} viewer Viewer element.
-	 * @param {string} message Error message.
-	 */
-	function showError( viewer, message ) {
-
-		const loading = viewer.querySelector(
-			'.cf-viewer__loading'
-		);
-
-		if ( loading ) {
-			loading.textContent = message;
-			loading.classList.add(
-				'cf-viewer__error'
-			);
-		}
-	}
-
-	/**
 	 * Update page information.
 	 *
-	 * @param {HTMLElement} viewer Viewer element.
+	 * @param {HTMLElement} viewer Viewer.
 	 * @param {number} current Current page.
 	 * @param {number} total Total pages.
 	 */
@@ -108,24 +94,58 @@ import { CFPDFEngine } from './pdf-engine.js';
 		total
 	) {
 
-		const pageInfo = viewer.querySelector(
-			'.cf-page-info'
-		);
+		const pageInfo =
+			viewer.querySelector(
+				'.cf-page-info'
+			);
 
-		if ( pageInfo ) {
+		if (pageInfo) {
+
 			pageInfo.textContent =
-				`${current} / ${total}`;
+				current + ' / ' + total;
 		}
 	}
 
 	/**
-	 * Initialise all viewers.
+	 * Display an error.
+	 *
+	 * @param {HTMLElement} viewer Viewer.
+	 * @param {string} message Error message.
+	 */
+	function showError(
+		viewer,
+		message
+	) {
+
+		const loading =
+			viewer.querySelector(
+				'.cf-viewer__loading'
+			);
+
+		if (loading) {
+
+			loading.textContent =
+				message;
+
+			loading.classList.add(
+				'cf-viewer__error'
+			);
+		}
+	}
+
+	/**
+	 * Initialise all CruzFlip viewers.
 	 */
 	function init() {
 
-		document
-			.querySelectorAll( '.cf-viewer' )
-			.forEach( initViewer );
+		const viewers =
+			document.querySelectorAll(
+				'.cf-viewer'
+			);
+
+		viewers.forEach(
+			initViewer
+		);
 	}
 
 	if (
@@ -142,4 +162,4 @@ import { CFPDFEngine } from './pdf-engine.js';
 		init();
 	}
 
-})();
+})(window, document);
