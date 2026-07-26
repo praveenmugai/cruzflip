@@ -7,25 +7,26 @@
 
 	'use strict';
 
-	/**
-	 * CruzFlip PDF engine.
-	 *
-	 * @param {HTMLElement} container Viewer container.
-	 * @param {string} pdfUrl PDF URL.
-	 */
 	function CFPDFEngine(container, pdfUrl) {
 
 		this.container = container;
 		this.pdfUrl = pdfUrl;
+
 		this.pdf = null;
+
 		this.currentPage = 1;
-		this.scale = 1.2;
+
+		this.scale = 1;
+
+		this.minScale = 0.5;
+		this.maxScale = 3;
+
+		this.rendering = false;
+		this.renderToken = 0;
 	}
 
 	/**
-	 * Load the PDF document.
-	 *
-	 * @returns {Promise<void>}
+	 * Load PDF.
 	 */
 	CFPDFEngine.prototype.load = async function () {
 
@@ -48,17 +49,10 @@
 
 		this.pdf =
 			await loadingTask.promise;
-
-		await this.renderPage(
-			this.currentPage
-		);
 	};
 
 	/**
-	 * Render a PDF page.
-	 *
-	 * @param {number} pageNumber Page number.
-	 * @returns {Promise<void>}
+	 * Render a page.
 	 */
 	CFPDFEngine.prototype.renderPage =
 		async function (pageNumber) {
@@ -67,10 +61,30 @@
 				return;
 			}
 
+			pageNumber = Math.max(
+				1,
+				Math.min(
+					pageNumber,
+					this.pdf.numPages
+				)
+			);
+
+			const token = ++this.renderToken;
+
+			this.rendering = true;
+
 			const page =
 				await this.pdf.getPage(
 					pageNumber
 				);
+
+			/*
+			 * A newer render request may have started
+			 * while PDF.js was loading this page.
+			 */
+			if (token !== this.renderToken) {
+				return;
+			}
 
 			const viewport =
 				page.getViewport({
@@ -88,28 +102,23 @@
 				);
 			}
 
-			let canvas =
-				canvasContainer.querySelector(
-					'.cf-page-canvas'
+			/*
+			 * IMPORTANT:
+			 *
+			 * Render into a completely new canvas first.
+			 * We don't touch the currently visible canvas
+			 * until the new page is fully rendered.
+			 */
+			const newCanvas =
+				document.createElement(
+					'canvas'
 				);
 
-			if (!canvas) {
-
-				canvas =
-					document.createElement(
-						'canvas'
-					);
-
-				canvas.className =
-					'cf-page-canvas';
-
-				canvasContainer.appendChild(
-					canvas
-				);
-			}
+			newCanvas.className =
+				'cf-page-canvas';
 
 			const context =
-				canvas.getContext(
+				newCanvas.getContext(
 					'2d',
 					{
 						alpha: false
@@ -119,22 +128,22 @@
 			const devicePixelRatio =
 				window.devicePixelRatio || 1;
 
-			canvas.width =
+			newCanvas.width =
 				Math.floor(
 					viewport.width *
 					devicePixelRatio
 				);
 
-			canvas.height =
+			newCanvas.height =
 				Math.floor(
 					viewport.height *
 					devicePixelRatio
 				);
 
-			canvas.style.width =
+			newCanvas.style.width =
 				viewport.width + 'px';
 
-			canvas.style.height =
+			newCanvas.style.height =
 				viewport.height + 'px';
 
 			context.setTransform(
@@ -146,16 +155,250 @@
 				0
 			);
 
+			/*
+			 * Render the page into the hidden/off-screen
+			 * canvas.
+			 */
 			await page.render({
 				canvasContext: context,
 				viewport: viewport
 			}).promise;
+
+			/*
+			 * Ignore stale rendering requests.
+			 */
+			if (token !== this.renderToken) {
+				return;
+			}
+
+			/*
+			 * Only replace the visible canvas AFTER
+			 * the new page has finished rendering.
+			 */
+			const oldCanvas =
+				canvasContainer.querySelector(
+					'.cf-page-canvas'
+				);
+
+			if (oldCanvas) {
+
+				canvasContainer.replaceChild(
+					newCanvas,
+					oldCanvas
+				);
+
+			} else {
+
+				canvasContainer.appendChild(
+					newCanvas
+				);
+			}
+
+			this.currentPage =
+				pageNumber;
+
+			this.rendering = false;
+
+			this.emitPageChange();
 		};
 
 	/**
-	 * Get total page count.
-	 *
-	 * @returns {number}
+	 * Go to a specific page.
+	 */
+	CFPDFEngine.prototype.goToPage =
+		async function (pageNumber) {
+
+			if (!this.pdf) {
+				return;
+			}
+
+			pageNumber = parseInt(
+				pageNumber,
+				10
+			);
+
+			if (isNaN(pageNumber)) {
+				return;
+			}
+
+			if (
+				pageNumber < 1 ||
+				pageNumber > this.pdf.numPages
+			) {
+				return;
+			}
+
+			await this.renderPage(
+				pageNumber
+			);
+		};
+
+	/**
+	 * Next page.
+	 */
+	CFPDFEngine.prototype.nextPage =
+		async function () {
+
+			if (!this.pdf) {
+				return;
+			}
+
+			if (
+				this.currentPage >=
+				this.pdf.numPages
+			) {
+				return;
+			}
+
+			await this.renderPage(
+				this.currentPage + 1
+			);
+		};
+
+	/**
+	 * Previous page.
+	 */
+	CFPDFEngine.prototype.previousPage =
+		async function () {
+
+			if (!this.pdf) {
+				return;
+			}
+
+			if (this.currentPage <= 1) {
+				return;
+			}
+
+			await this.renderPage(
+				this.currentPage - 1
+			);
+		};
+
+	/**
+	 * Zoom to a specific scale.
+	 */
+	CFPDFEngine.prototype.setZoom =
+		async function (scale) {
+
+			scale = parseFloat(scale);
+
+			if (isNaN(scale)) {
+				return;
+			}
+
+			scale = Math.max(
+				this.minScale,
+				Math.min(
+					scale,
+					this.maxScale
+				)
+			);
+
+			this.scale = scale;
+
+			await this.renderPage(
+				this.currentPage
+			);
+
+			this.emitZoomChange();
+		};
+
+	/**
+	 * Zoom in.
+	 */
+	CFPDFEngine.prototype.zoomIn =
+		async function () {
+
+			const nextScale =
+				this.scale + 0.25;
+
+			await this.setZoom(
+				nextScale
+			);
+		};
+
+	/**
+	 * Zoom out.
+	 */
+	CFPDFEngine.prototype.zoomOut =
+		async function () {
+
+			const nextScale =
+				this.scale - 0.25;
+
+			await this.setZoom(
+				nextScale
+			);
+		};
+
+	/**
+	 * Fit current page to available width.
+	 */
+	CFPDFEngine.prototype.fitWidth =
+		async function () {
+
+			if (!this.pdf) {
+				return;
+			}
+
+			const page =
+				await this.pdf.getPage(
+					this.currentPage
+				);
+
+			const baseViewport =
+				page.getViewport({
+					scale: 1
+				});
+
+			const container =
+				this.container.querySelector(
+					'.cf-viewer__canvas'
+				);
+
+			if (!container) {
+				return;
+			}
+
+			const availableWidth =
+				container.clientWidth;
+
+			if (!availableWidth) {
+				return;
+			}
+
+			let scale =
+				availableWidth /
+				baseViewport.width;
+
+			scale = Math.max(
+				this.minScale,
+				Math.min(
+					scale,
+					this.maxScale
+				)
+			);
+
+			this.scale = scale;
+
+			await this.renderPage(
+				this.currentPage
+			);
+
+			this.emitZoomChange();
+		};
+
+	/**
+	 * Get current page.
+	 */
+	CFPDFEngine.prototype.getCurrentPage =
+		function () {
+
+			return this.currentPage;
+		};
+
+	/**
+	 * Get page count.
 	 */
 	CFPDFEngine.prototype.getPageCount =
 		function () {
@@ -166,14 +409,72 @@
 		};
 
 	/**
-	 * Get current page.
-	 *
-	 * @returns {number}
+	 * Get current zoom.
 	 */
-	CFPDFEngine.prototype.getCurrentPage =
+	CFPDFEngine.prototype.getZoom =
 		function () {
 
-			return this.currentPage;
+			return this.scale;
+		};
+
+	/**
+	 * Check if previous page exists.
+	 */
+	CFPDFEngine.prototype.canPrevious =
+		function () {
+
+			return this.currentPage > 1;
+		};
+
+	/**
+	 * Check if next page exists.
+	 */
+	CFPDFEngine.prototype.canNext =
+		function () {
+
+			return this.pdf &&
+				this.currentPage <
+				this.pdf.numPages;
+		};
+
+	/**
+	 * Emit page change event.
+	 */
+	CFPDFEngine.prototype.emitPageChange =
+		function () {
+
+			this.container.dispatchEvent(
+				new CustomEvent(
+					'cruzflip:pagechange',
+					{
+						detail: {
+							page:
+								this.currentPage,
+							total:
+								this.getPageCount()
+						}
+					}
+				)
+			);
+		};
+
+	/**
+	 * Emit zoom change event.
+	 */
+	CFPDFEngine.prototype.emitZoomChange =
+		function () {
+
+			this.container.dispatchEvent(
+				new CustomEvent(
+					'cruzflip:zoomchange',
+					{
+						detail: {
+							zoom:
+								this.scale
+						}
+					}
+				)
+			);
 		};
 
 	window.CruzFlip =

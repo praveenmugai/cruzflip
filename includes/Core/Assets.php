@@ -26,9 +26,6 @@ final class Assets {
 			return;
 		}
 
-		/*
-		 * CruzFlip styles.
-		 */
 		wp_enqueue_style(
 			'cruzflip-viewer',
 			CRUZFLIP_URL . 'assets/css/viewer.css',
@@ -38,8 +35,6 @@ final class Assets {
 
 		/*
 		 * PDF.js.
-		 *
-		 * PDF.js 3.11.174 exposes window.pdfjsLib.
 		 */
 		wp_enqueue_script(
 			'cruzflip-pdfjs',
@@ -50,9 +45,7 @@ final class Assets {
 		);
 
 		/*
-		 * Tell PDF.js where its worker is located.
-		 *
-		 * This must execute after pdf.js has loaded.
+		 * PDF.js worker.
 		 */
 		wp_add_inline_script(
 			'cruzflip-pdfjs',
@@ -76,19 +69,33 @@ final class Assets {
 		);
 
 		/*
+		 * CruzFlip toolbar.
+		 */
+		wp_enqueue_script(
+			'cruzflip-toolbar',
+			CRUZFLIP_URL . 'assets/js/toolbar.js',
+			array(),
+			CRUZFLIP_VERSION,
+			true
+		);
+
+		/*
 		 * CruzFlip viewer.
 		 */
 		wp_enqueue_script(
 			'cruzflip-viewer',
 			CRUZFLIP_URL . 'assets/js/viewer.js',
-			array( 'cruzflip-pdf-engine' ),
+			array(
+				'cruzflip-pdf-engine',
+				'cruzflip-toolbar',
+			),
 			CRUZFLIP_VERSION,
 			true
 		);
 	}
 
 	/**
-	 * Determine whether the current page contains CruzFlip shortcode.
+	 * Determine whether current page contains CruzFlip shortcode.
 	 *
 	 * @return bool
 	 */

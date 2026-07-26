@@ -3,7 +3,7 @@
  * Plugin Name: CruzFlip
  * Plugin URI: https://github.com/praveenmugai/cruzflip
  * Description: A modern PDF and flipbook viewer for WordPress.
- * Version: 0.2.1
+ * Version: 0.3.0
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: Cruzbytes Solutions
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CRUZFLIP_VERSION', '0.2.1' );
+define( 'CRUZFLIP_VERSION', '0.3.0' );
 define( 'CRUZFLIP_FILE', __FILE__ );
 define( 'CRUZFLIP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CRUZFLIP_URL', plugin_dir_url( __FILE__ ) );

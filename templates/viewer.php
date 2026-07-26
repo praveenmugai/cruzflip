@@ -22,12 +22,103 @@ defined( 'ABSPATH' ) || exit;
 		aria-label="<?php esc_attr_e( 'CruzFlip viewer controls', 'cruzflip' ); ?>"
 	>
 
-		<div class="cf-viewer__brand">
-			CruzFlip
+		<div class="cf-toolbar__left">
+
+			<div class="cf-viewer__brand">
+				CruzFlip
+			</div>
+
+			<div class="cf-toolbar__navigation">
+
+				<button
+					type="button"
+					class="cf-toolbar__button"
+					data-cf-action="previous"
+					aria-label="<?php esc_attr_e( 'Previous page', 'cruzflip' ); ?>"
+					title="<?php esc_attr_e( 'Previous page', 'cruzflip' ); ?>"
+				>
+					<span aria-hidden="true">‹</span>
+				</button>
+
+				<button
+					type="button"
+					class="cf-toolbar__button"
+					data-cf-action="next"
+					aria-label="<?php esc_attr_e( 'Next page', 'cruzflip' ); ?>"
+					title="<?php esc_attr_e( 'Next page', 'cruzflip' ); ?>"
+				>
+					<span aria-hidden="true">›</span>
+				</button>
+
+			</div>
+
+			<div
+				class="cf-page-info"
+				aria-live="polite"
+			>
+				1 / —
+			</div>
+
 		</div>
 
-		<div class="cf-viewer__page-status">
-			<span class="cf-page-info">1 / —</span>
+		<div class="cf-toolbar__right">
+
+			<div class="cf-toolbar__zoom">
+
+				<button
+					type="button"
+					class="cf-toolbar__button"
+					data-cf-action="zoom-out"
+					aria-label="<?php esc_attr_e( 'Zoom out', 'cruzflip' ); ?>"
+					title="<?php esc_attr_e( 'Zoom out', 'cruzflip' ); ?>"
+				>
+					<span aria-hidden="true">−</span>
+				</button>
+
+				<span
+					class="cf-zoom-info"
+					aria-live="polite"
+				>
+					100%
+				</span>
+
+				<button
+					type="button"
+					class="cf-toolbar__button"
+					data-cf-action="zoom-in"
+					aria-label="<?php esc_attr_e( 'Zoom in', 'cruzflip' ); ?>"
+					title="<?php esc_attr_e( 'Zoom in', 'cruzflip' ); ?>"
+				>
+					<span aria-hidden="true">+</span>
+				</button>
+
+			</div>
+
+			<button
+				type="button"
+				class="cf-toolbar__button cf-toolbar__fit"
+				data-cf-action="fit"
+				aria-label="<?php esc_attr_e( 'Fit to width', 'cruzflip' ); ?>"
+				title="<?php esc_attr_e( 'Fit to width', 'cruzflip' ); ?>"
+			>
+				<span class="cf-toolbar__label">
+					<?php esc_html_e( 'Fit', 'cruzflip' ); ?>
+				</span>
+			</button>
+
+			<button
+				type="button"
+				class="cf-toolbar__button cf-toolbar__fullscreen"
+				data-cf-action="fullscreen"
+				aria-label="<?php esc_attr_e( 'Enter fullscreen', 'cruzflip' ); ?>"
+				title="<?php esc_attr_e( 'Enter fullscreen', 'cruzflip' ); ?>"
+			>
+				<span aria-hidden="true">⛶</span>
+				<span class="cf-toolbar__label">
+					<?php esc_html_e( 'Fullscreen', 'cruzflip' ); ?>
+				</span>
+			</button>
+
 		</div>
 
 	</div>

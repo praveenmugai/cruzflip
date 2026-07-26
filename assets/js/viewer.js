@@ -5,11 +5,6 @@
 
 	'use strict';
 
-	/**
-	 * Initialise a CruzFlip viewer.
-	 *
-	 * @param {HTMLElement} viewer Viewer element.
-	 */
 	async function initViewer(viewer) {
 
 		if (
@@ -50,6 +45,27 @@
 
 			await engine.load();
 
+			/*
+			 * Fit PDF to available width and render
+			 * the first page.
+			 */
+			await engine.fitWidth();
+
+			/*
+			 * Initialise toolbar after the first
+			 * page has been rendered.
+			 */
+			if (
+				window.CruzFlip.CFToolbar
+			) {
+
+				viewer.cruzFlip.toolbar =
+					new window.CruzFlip.CFToolbar(
+						viewer,
+						engine
+					);
+			}
+
 			viewer.dataset.initialized =
 				'true';
 
@@ -60,12 +76,6 @@
 			if (loading) {
 				loading.remove();
 			}
-
-			updatePageInfo(
-				viewer,
-				engine.getCurrentPage(),
-				engine.getPageCount()
-			);
 
 		} catch (error) {
 
@@ -81,37 +91,6 @@
 		}
 	}
 
-	/**
-	 * Update page information.
-	 *
-	 * @param {HTMLElement} viewer Viewer.
-	 * @param {number} current Current page.
-	 * @param {number} total Total pages.
-	 */
-	function updatePageInfo(
-		viewer,
-		current,
-		total
-	) {
-
-		const pageInfo =
-			viewer.querySelector(
-				'.cf-page-info'
-			);
-
-		if (pageInfo) {
-
-			pageInfo.textContent =
-				current + ' / ' + total;
-		}
-	}
-
-	/**
-	 * Display an error.
-	 *
-	 * @param {HTMLElement} viewer Viewer.
-	 * @param {string} message Error message.
-	 */
 	function showError(
 		viewer,
 		message
@@ -133,19 +112,15 @@
 		}
 	}
 
-	/**
-	 * Initialise all CruzFlip viewers.
-	 */
 	function init() {
 
-		const viewers =
-			document.querySelectorAll(
+		document
+			.querySelectorAll(
 				'.cf-viewer'
+			)
+			.forEach(
+				initViewer
 			);
-
-		viewers.forEach(
-			initViewer
-		);
 	}
 
 	if (
