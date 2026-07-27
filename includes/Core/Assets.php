@@ -68,6 +68,29 @@ final class Assets {
 			true
 		);
 
+		wp_enqueue_script(
+		    'cruzflip-document-model',
+		    CRUZFLIP_URL . 'assets/js/document-model.js',
+		    array(
+		        'cruzflip-pdf-engine',
+		    ),
+		    CRUZFLIP_VERSION,
+		    true
+		);
+
+		/*
+		 * CruzFlip Flipbook.
+		 */
+		wp_enqueue_script(
+			'cruzflip-flipbook',
+			CRUZFLIP_URL . 'assets/js/flipbook.js',
+			array(
+				'cruzflip-document-model',
+			),
+			CRUZFLIP_VERSION,
+			true
+		);
+
 		/*
 		 * CruzFlip thumbnails.
 		 */

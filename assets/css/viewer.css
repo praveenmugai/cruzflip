@@ -653,3 +653,146 @@
 	background: var(--cf-hover);
 	border-color: var(--cf-border);
 }
+
+/* ==========================================================================
+   Flipbook Foundation
+   ========================================================================== */
+
+.cf-flipbook {
+	position: absolute;
+	inset: 0;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	overflow: hidden;
+
+	background: #e9eaec;
+
+	opacity: 0;
+	visibility: hidden;
+
+	pointer-events: none;
+
+	transition:
+		opacity 0.2s ease,
+		visibility 0.2s ease;
+}
+
+.cf-flipbook__spread {
+	position: relative;
+
+	display: flex;
+	align-items: stretch;
+	justify-content: center;
+
+	width: min(
+		94%,
+		1400px
+	);
+
+	height: min(
+		92%,
+		900px
+	);
+
+	perspective: 1800px;
+}
+
+.cf-flipbook__page {
+	position: relative;
+
+	width: 50%;
+	height: 100%;
+
+	background: #ffffff;
+
+	overflow: hidden;
+
+	backface-visibility: hidden;
+
+	box-shadow:
+		0 8px 30px rgba(
+			0,
+			0,
+			0,
+			0.16
+		);
+}
+
+.cf-flipbook__page--left {
+	transform-origin: right center;
+}
+
+.cf-flipbook__page--right {
+	transform-origin: left center;
+}
+
+.cf-flipbook__page-inner {
+	position: relative;
+
+	width: 100%;
+	height: 100%;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	overflow: hidden;
+
+	background: #ffffff;
+}
+
+.cf-flipbook__canvas {
+	display: block;
+
+	max-width: 100%;
+	max-height: 100%;
+
+	width: auto;
+	height: auto;
+
+	background: #ffffff;
+}
+
+.cf-flipbook__page-number {
+	position: absolute;
+
+	bottom: 10px;
+
+	left: 50%;
+
+	transform:
+		translateX(-50%);
+
+	font-size: 11px;
+
+	color: rgba(
+		0,
+		0,
+		0,
+		0.45
+	);
+
+	pointer-events: none;
+}
+
+/*
+ * Mobile.
+ */
+.cf-flipbook--mobile
+	.cf-flipbook__spread {
+	width: 100%;
+	height: 100%;
+}
+
+.cf-flipbook--mobile
+	.cf-flipbook__page {
+	width: 100%;
+}
+
+.cf-flipbook--mobile
+	.cf-flipbook__page--left {
+	display: none;
+}

@@ -5,6 +5,11 @@
 
 	'use strict';
 
+	/**
+	 * Initialise a CruzFlip viewer instance.
+	 *
+	 * @param {HTMLElement} viewer
+	 */
 	async function initViewer(viewer) {
 
 		if (
@@ -33,26 +38,132 @@
 
 		try {
 
+			/*
+			 * Make sure the PDF engine is available.
+			 */
+			if (
+				!window.CruzFlip ||
+				!window.CruzFlip.CFPDFEngine
+			) {
+
+				throw new Error(
+					'CruzFlip PDF engine is not available.'
+				);
+			}
+
+			/*
+			 * Make sure the document model is available.
+			 */
+			if (
+				!window.CruzFlip.CFDocumentModel
+			) {
+
+				throw new Error(
+					'CruzFlip document model is not available.'
+				);
+			}
+
+			/*
+			 * Create PDF engine.
+			 */
 			const engine =
 				new window.CruzFlip.CFPDFEngine(
 					viewer,
 					pdfUrl
 				);
 
+			/*
+			 * Store the initial application state.
+			 *
+			 * The model will be added after the PDF
+			 * has successfully loaded because we need
+			 * the total page count.
+			 */
 			viewer.cruzFlip = {
-				engine: engine
+
+				engine: engine,
+
+				model: null,
+
+				toolbar: null,
+
+				thumbnails: null
+
 			};
 
+			/*
+			 * Load PDF document.
+			 */
 			await engine.load();
 
 			/*
-			 * Fit PDF to available width and render
-			 * the first page.
+			 * Make sure the engine exposes the
+			 * document page count.
+			 */
+			if (
+				typeof engine.getPageCount !==
+				'function'
+			) {
+
+				throw new Error(
+					'CruzFlip PDF engine does not provide getPageCount().'
+				);
+			}
+
+			/*
+			 * Create the document model.
+			 *
+			 * The model is responsible for document
+			 * state and page navigation logic.
+			 */
+			const model =
+				new window.CruzFlip.CFDocumentModel({
+
+					totalPages:
+						engine.getPageCount(),
+
+					cover: true,
+
+					mobile:
+						window.innerWidth < 768
+
+				});
+
+			/*
+			 * Initialise the document model.
+			 */
+			model.init();
+
+			/*
+			 * Store the model.
+			 */
+			viewer.cruzFlip.model =
+				model;
+
+			/*
+			 * Fit PDF to available width and
+			 * render the initial page.
 			 */
 			await engine.fitWidth();
 
 			/*
+			 * Hide loading overlay only after
+			 * the initial document render succeeds.
+			 */
+			if (loading) {
+
+				loading.classList.add(
+					'cf-viewer__loading--hidden'
+				);
+			}
+
+			/*
 			 * Initialise thumbnails.
+			 *
+			 * For now thumbnails continue to use
+			 * the PDF engine directly. They will be
+			 * connected to the document model in the
+			 * next integration step.
 			 */
 			if (
 				window.CruzFlip.CFThumbnails
@@ -67,6 +178,10 @@
 
 			/*
 			 * Initialise toolbar.
+			 *
+			 * For now toolbar continues to use
+			 * the PDF engine directly. We will move
+			 * navigation to the document model next.
 			 */
 			if (
 				window.CruzFlip.CFToolbar
@@ -78,6 +193,12 @@
 						engine
 					);
 			}
+
+			/*
+			 * Mark viewer as fully initialised.
+			 */
+			viewer.dataset.initialized =
+				'true';
 
 		} catch (error) {
 
@@ -93,6 +214,13 @@
 		}
 	}
 
+	/**
+	 * Display an error message inside
+	 * the loading element.
+	 *
+	 * @param {HTMLElement} viewer
+	 * @param {string} message
+	 */
 	function showError(
 		viewer,
 		message
@@ -114,6 +242,10 @@
 		}
 	}
 
+	/**
+	 * Initialise all CruzFlip viewers
+	 * on the current page.
+	 */
 	function init() {
 
 		document
@@ -125,6 +257,9 @@
 			);
 	}
 
+	/*
+	 * Initialise when DOM is ready.
+	 */
 	if (
 		document.readyState === 'loading'
 	) {

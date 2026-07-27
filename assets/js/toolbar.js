@@ -10,6 +10,18 @@
 		this.viewer = viewer;
 		this.engine = engine;
 
+		/*
+		 * Document model.
+		 *
+		 * The model is created by the viewer after
+		 * the PDF document has loaded.
+		 */
+		this.model =
+			viewer.cruzFlip &&
+			viewer.cruzFlip.model
+				? viewer.cruzFlip.model
+				: null;
+
 		this.pageInfo =
 			viewer.querySelector(
 				'.cf-page-info'
@@ -64,6 +76,32 @@
 	}
 
 	/**
+	 * Get document model.
+	 *
+	 * @returns {Object|null}
+	 */
+	CFToolbar.prototype.getModel =
+		function () {
+
+			if (this.model) {
+				return this.model;
+			}
+
+			if (
+				this.viewer.cruzFlip &&
+				this.viewer.cruzFlip.model
+			) {
+
+				this.model =
+					this.viewer.cruzFlip.model;
+
+				return this.model;
+			}
+
+			return null;
+		};
+
+	/**
 	 * Bind toolbar events.
 	 */
 	CFToolbar.prototype.bindEvents =
@@ -77,7 +115,8 @@
 				this.previousButton.addEventListener(
 					'click',
 					() => {
-						this.engine.previousPage();
+
+						this.previousPage();
 					}
 				);
 			}
@@ -90,7 +129,8 @@
 				this.nextButton.addEventListener(
 					'click',
 					() => {
-						this.engine.nextPage();
+
+						this.nextPage();
 					}
 				);
 			}
@@ -103,6 +143,7 @@
 				this.zoomOutButton.addEventListener(
 					'click',
 					() => {
+
 						this.engine.zoomOut();
 					}
 				);
@@ -116,6 +157,7 @@
 				this.zoomInButton.addEventListener(
 					'click',
 					() => {
+
 						this.engine.zoomIn();
 					}
 				);
@@ -129,6 +171,7 @@
 				this.fitButton.addEventListener(
 					'click',
 					() => {
+
 						this.engine.fitWidth();
 					}
 				);
@@ -142,6 +185,7 @@
 				this.fullscreenButton.addEventListener(
 					'click',
 					() => {
+
 						this.toggleFullscreen();
 					}
 				);
@@ -173,6 +217,8 @@
 			this.viewer.addEventListener(
 				'cruzflip:pagechange',
 				() => {
+
+					this.syncModel();
 
 					this.update();
 				}
@@ -235,7 +281,7 @@
 
 						event.preventDefault();
 
-						this.engine.previousPage();
+						this.previousPage();
 					}
 
 					if (
@@ -244,10 +290,155 @@
 
 						event.preventDefault();
 
-						this.engine.nextPage();
+						this.nextPage();
 					}
 				}
 			);
+		};
+
+	/**
+	 * Go to previous page.
+	 *
+	 * The document model owns the page state.
+	 */
+	CFToolbar.prototype.previousPage =
+		function () {
+
+			const model =
+				this.getModel();
+
+			if (!model) {
+
+				this.engine.previousPage();
+
+				return;
+			}
+
+			if (
+				model.isFirstPage()
+			) {
+				return;
+			}
+
+			model.previousPage();
+
+			this.syncEngine();
+			this.update();
+		};
+
+	/**
+	 * Go to next page.
+	 *
+	 * The document model owns the page state.
+	 */
+	CFToolbar.prototype.nextPage =
+		function () {
+
+			const model =
+				this.getModel();
+
+			if (!model) {
+
+				this.engine.nextPage();
+
+				return;
+			}
+
+			if (
+				model.isLastPage()
+			) {
+				return;
+			}
+
+			model.nextPage();
+
+			this.syncEngine();
+			this.update();
+		};
+
+	/**
+	 * Synchronise the PDF engine with
+	 * the current document model page.
+	 *
+	 * This is temporary integration logic.
+	 *
+	 * The future flipbook renderer will
+	 * consume the model spread directly.
+	 */
+	CFToolbar.prototype.syncEngine =
+		function () {
+
+			const model =
+				this.getModel();
+
+			if (!model) {
+				return;
+			}
+
+			const page =
+				model.getCurrentPage();
+
+			const enginePage =
+				this.engine.getCurrentPage();
+
+			if (
+				page === enginePage
+			) {
+				return;
+			}
+
+			/*
+			 * The current PDF engine already owns
+			 * page rendering. We use its navigation
+			 * methods to move it toward the model
+			 * state.
+			 */
+			if (
+				page > enginePage
+			) {
+
+				this.engine.nextPage();
+
+				return;
+			}
+
+			if (
+				page < enginePage
+			) {
+
+				this.engine.previousPage();
+			}
+		};
+
+	/**
+	 * Synchronise document model with
+	 * the PDF engine.
+	 *
+	 * This is useful when another component
+	 * changes the PDF engine page directly.
+	 */
+	CFToolbar.prototype.syncModel =
+		function () {
+
+			const model =
+				this.getModel();
+
+			if (!model) {
+				return;
+			}
+
+			const current =
+				this.engine.getCurrentPage();
+
+			if (
+				current !==
+				model.getCurrentPage()
+			) {
+
+				model.goToPage(
+					current
+				);
+			}
 		};
 
 	/**
@@ -256,11 +447,18 @@
 	CFToolbar.prototype.update =
 		function () {
 
+			const model =
+				this.getModel();
+
 			const current =
-				this.engine.getCurrentPage();
+				model
+					? model.getCurrentPage()
+					: this.engine.getCurrentPage();
 
 			const total =
-				this.engine.getPageCount();
+				model
+					? model.getTotalPages()
+					: this.engine.getPageCount();
 
 			if (this.pageInfo) {
 
@@ -271,13 +469,17 @@
 			if (this.previousButton) {
 
 				this.previousButton.disabled =
-					!this.engine.canPrevious();
+					model
+						? model.isFirstPage()
+						: !this.engine.canPrevious();
 			}
 
 			if (this.nextButton) {
 
 				this.nextButton.disabled =
-					!this.engine.canNext();
+					model
+						? model.isLastPage()
+						: !this.engine.canNext();
 			}
 
 			this.updateZoom();
