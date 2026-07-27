@@ -68,6 +68,9 @@ final class Assets {
 			true
 		);
 
+		/*
+		 * CruzFlip document model.
+		 */
 		wp_enqueue_script(
 		    'cruzflip-document-model',
 		    CRUZFLIP_URL . 'assets/js/document-model.js',
@@ -76,6 +79,20 @@ final class Assets {
 		    ),
 		    CRUZFLIP_VERSION,
 		    true
+		);
+
+		/*
+		 * CruzFlip Page Renderer
+		 */
+		wp_enqueue_script(
+			'cruzflip-page-renderer',
+			CRUZFLIP_URL . 'assets/js/page-renderer.js',
+			array(
+				'cruzflip-pdf-engine',
+				'cruzflip-document-model'
+			),
+			CRUZFLIP_VERSION,
+			true
 		);
 
 		/*
@@ -124,6 +141,8 @@ final class Assets {
 			CRUZFLIP_URL . 'assets/js/viewer.js',
 			array(
 				'cruzflip-pdf-engine',
+				'cruzflip-document-model',
+				'cruzflip-page-renderer',
 				'cruzflip-thumbnails',
 				'cruzflip-toolbar',
 			),

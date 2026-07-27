@@ -10,18 +10,6 @@
 		this.viewer = viewer;
 		this.engine = engine;
 
-		/*
-		 * Document model.
-		 *
-		 * The model is created by the viewer after
-		 * the PDF document has loaded.
-		 */
-		this.model =
-			viewer.cruzFlip &&
-			viewer.cruzFlip.model
-				? viewer.cruzFlip.model
-				: null;
-
 		this.pageInfo =
 			viewer.querySelector(
 				'.cf-page-info'
@@ -62,9 +50,6 @@
 				'[data-cf-action="fullscreen"]'
 			);
 
-		/*
-		 * Thumbnail toggle button.
-		 */
 		this.thumbnailsButton =
 			viewer.querySelector(
 				'[data-cf-action="thumbnails"]'
@@ -78,27 +63,85 @@
 	/**
 	 * Get document model.
 	 *
-	 * @returns {Object|null}
+	 * @returns {object|null}
 	 */
 	CFToolbar.prototype.getModel =
 		function () {
 
-			if (this.model) {
-				return this.model;
+			if (
+				!this.viewer.cruzFlip
+			) {
+				return null;
 			}
+
+			return this.viewer.cruzFlip.model ||
+				null;
+		};
+
+	/**
+	 * Navigate to next page/spread.
+	 */
+	CFToolbar.prototype.nextPage =
+		async function () {
+
+			const model =
+				this.getModel();
 
 			if (
-				this.viewer.cruzFlip &&
-				this.viewer.cruzFlip.model
+				!model ||
+				typeof model.nextPage !==
+					'function'
 			) {
 
-				this.model =
-					this.viewer.cruzFlip.model;
+				console.error(
+					'CruzFlip: Document model nextPage() is not available.'
+				);
 
-				return this.model;
+				return;
 			}
 
-			return null;
+			await model.nextPage();
+
+			this.viewer.dispatchEvent(
+				new CustomEvent(
+					'cruzflip:modelchange'
+				)
+			);
+
+			this.update();
+		};
+
+	/**
+	 * Navigate to previous page/spread.
+	 */
+	CFToolbar.prototype.previousPage =
+		async function () {
+
+			const model =
+				this.getModel();
+
+			if (
+				!model ||
+				typeof model.previousPage !==
+					'function'
+			) {
+
+				console.error(
+					'CruzFlip: Document model previousPage() is not available.'
+				);
+
+				return;
+			}
+
+			await model.previousPage();
+
+			this.viewer.dispatchEvent(
+				new CustomEvent(
+					'cruzflip:modelchange'
+				)
+			);
+
+			this.update();
 		};
 
 	/**
@@ -108,7 +151,7 @@
 		function () {
 
 			/*
-			 * Previous page.
+			 * Previous.
 			 */
 			if (this.previousButton) {
 
@@ -117,12 +160,13 @@
 					() => {
 
 						this.previousPage();
+
 					}
 				);
 			}
 
 			/*
-			 * Next page.
+			 * Next.
 			 */
 			if (this.nextButton) {
 
@@ -131,6 +175,7 @@
 					() => {
 
 						this.nextPage();
+
 					}
 				);
 			}
@@ -145,6 +190,7 @@
 					() => {
 
 						this.engine.zoomOut();
+
 					}
 				);
 			}
@@ -159,6 +205,7 @@
 					() => {
 
 						this.engine.zoomIn();
+
 					}
 				);
 			}
@@ -173,6 +220,7 @@
 					() => {
 
 						this.engine.fitWidth();
+
 					}
 				);
 			}
@@ -187,6 +235,7 @@
 					() => {
 
 						this.toggleFullscreen();
+
 					}
 				);
 			}
@@ -206,21 +255,22 @@
 						) {
 
 							this.viewer.cruzFlip.thumbnails.toggle();
+
 						}
+
 					}
 				);
 			}
 
 			/*
-			 * Page changed.
+			 * Model changed.
 			 */
 			this.viewer.addEventListener(
-				'cruzflip:pagechange',
+				'cruzflip:modelchange',
 				() => {
 
-					this.syncModel();
-
 					this.update();
+
 				}
 			);
 
@@ -232,6 +282,7 @@
 				() => {
 
 					this.updateZoom();
+
 				}
 			);
 
@@ -243,6 +294,7 @@
 				() => {
 
 					this.updateThumbnailState();
+
 				}
 			);
 
@@ -254,6 +306,7 @@
 				() => {
 
 					this.updateFullscreenState();
+
 				}
 			);
 
@@ -282,6 +335,7 @@
 						event.preventDefault();
 
 						this.previousPage();
+
 					}
 
 					if (
@@ -291,154 +345,11 @@
 						event.preventDefault();
 
 						this.nextPage();
+
 					}
+
 				}
 			);
-		};
-
-	/**
-	 * Go to previous page.
-	 *
-	 * The document model owns the page state.
-	 */
-	CFToolbar.prototype.previousPage =
-		function () {
-
-			const model =
-				this.getModel();
-
-			if (!model) {
-
-				this.engine.previousPage();
-
-				return;
-			}
-
-			if (
-				model.isFirstPage()
-			) {
-				return;
-			}
-
-			model.previousPage();
-
-			this.syncEngine();
-			this.update();
-		};
-
-	/**
-	 * Go to next page.
-	 *
-	 * The document model owns the page state.
-	 */
-	CFToolbar.prototype.nextPage =
-		function () {
-
-			const model =
-				this.getModel();
-
-			if (!model) {
-
-				this.engine.nextPage();
-
-				return;
-			}
-
-			if (
-				model.isLastPage()
-			) {
-				return;
-			}
-
-			model.nextPage();
-
-			this.syncEngine();
-			this.update();
-		};
-
-	/**
-	 * Synchronise the PDF engine with
-	 * the current document model page.
-	 *
-	 * This is temporary integration logic.
-	 *
-	 * The future flipbook renderer will
-	 * consume the model spread directly.
-	 */
-	CFToolbar.prototype.syncEngine =
-		function () {
-
-			const model =
-				this.getModel();
-
-			if (!model) {
-				return;
-			}
-
-			const page =
-				model.getCurrentPage();
-
-			const enginePage =
-				this.engine.getCurrentPage();
-
-			if (
-				page === enginePage
-			) {
-				return;
-			}
-
-			/*
-			 * The current PDF engine already owns
-			 * page rendering. We use its navigation
-			 * methods to move it toward the model
-			 * state.
-			 */
-			if (
-				page > enginePage
-			) {
-
-				this.engine.nextPage();
-
-				return;
-			}
-
-			if (
-				page < enginePage
-			) {
-
-				this.engine.previousPage();
-			}
-		};
-
-	/**
-	 * Synchronise document model with
-	 * the PDF engine.
-	 *
-	 * This is useful when another component
-	 * changes the PDF engine page directly.
-	 */
-	CFToolbar.prototype.syncModel =
-		function () {
-
-			const model =
-				this.getModel();
-
-			if (!model) {
-				return;
-			}
-
-			const current =
-				this.engine.getCurrentPage();
-
-			if (
-				current !==
-				model.getCurrentPage()
-			) {
-
-				model.goToPage(
-					current
-				);
-			}
 		};
 
 	/**
@@ -450,13 +361,21 @@
 			const model =
 				this.getModel();
 
+			/*
+			 * Until the model is ready,
+			 * fall back to engine state.
+			 */
 			const current =
-				model
+				model &&
+				typeof model.getCurrentPage ===
+					'function'
 					? model.getCurrentPage()
 					: this.engine.getCurrentPage();
 
 			const total =
-				model
+				model &&
+				typeof model.getTotalPages ===
+					'function'
 					? model.getTotalPages()
 					: this.engine.getPageCount();
 
@@ -464,22 +383,39 @@
 
 				this.pageInfo.textContent =
 					current + ' / ' + total;
+
 			}
 
+			/*
+			 * Navigation state belongs to
+			 * the document model.
+			 */
 			if (this.previousButton) {
 
+				const canPrevious =
+					model &&
+					typeof model.canPrevious ===
+						'function'
+						? model.canPrevious()
+						: current > 1;
+
 				this.previousButton.disabled =
-					model
-						? model.isFirstPage()
-						: !this.engine.canPrevious();
+					!canPrevious;
+
 			}
 
 			if (this.nextButton) {
 
+				const canNext =
+					model &&
+					typeof model.canNext ===
+						'function'
+						? model.canNext()
+						: current < total;
+
 				this.nextButton.disabled =
-					model
-						? model.isLastPage()
-						: !this.engine.canNext();
+					!canNext;
+
 			}
 
 			this.updateZoom();

@@ -39,7 +39,7 @@
 		try {
 
 			/*
-			 * Make sure the PDF engine is available.
+			 * Check required components.
 			 */
 			if (
 				!window.CruzFlip ||
@@ -51,15 +51,21 @@
 				);
 			}
 
-			/*
-			 * Make sure the document model is available.
-			 */
 			if (
 				!window.CruzFlip.CFDocumentModel
 			) {
 
 				throw new Error(
 					'CruzFlip document model is not available.'
+				);
+			}
+
+			if (
+				!window.CruzFlip.CFPageRenderer
+			) {
+
+				throw new Error(
+					'CruzFlip page renderer is not available.'
 				);
 			}
 
@@ -73,11 +79,7 @@
 				);
 
 			/*
-			 * Store the initial application state.
-			 *
-			 * The model will be added after the PDF
-			 * has successfully loaded because we need
-			 * the total page count.
+			 * Store initial application state.
 			 */
 			viewer.cruzFlip = {
 
@@ -85,9 +87,13 @@
 
 				model: null,
 
+				renderer: null,
+
 				toolbar: null,
 
-				thumbnails: null
+				thumbnails: null,
+
+				renderingSpread: false
 
 			};
 
@@ -97,24 +103,7 @@
 			await engine.load();
 
 			/*
-			 * Make sure the engine exposes the
-			 * document page count.
-			 */
-			if (
-				typeof engine.getPageCount !==
-				'function'
-			) {
-
-				throw new Error(
-					'CruzFlip PDF engine does not provide getPageCount().'
-				);
-			}
-
-			/*
-			 * Create the document model.
-			 *
-			 * The model is responsible for document
-			 * state and page navigation logic.
+			 * Create document model.
 			 */
 			const model =
 				new window.CruzFlip.CFDocumentModel({
@@ -129,26 +118,73 @@
 
 				});
 
-			/*
-			 * Initialise the document model.
-			 */
 			model.init();
 
-			/*
-			 * Store the model.
-			 */
 			viewer.cruzFlip.model =
 				model;
 
 			/*
-			 * Fit PDF to available width and
-			 * render the initial page.
+			 * Create page renderer.
+			 */
+			const renderer =
+				new window.CruzFlip.CFPageRenderer(
+					viewer,
+					engine
+				);
+
+			viewer.cruzFlip.renderer =
+				renderer;
+
+			/*
+			 * Fit the document to the available
+			 * viewer width.
+			 *
+			 * The PDF engine calculates the scale.
 			 */
 			await engine.fitWidth();
 
 			/*
+			 * Render the initial spread.
+			 */
+			await renderCurrentSpread(
+				viewer
+			);
+
+			/*
+			 * Listen for page changes made by
+			 * existing engine navigation.
+			 *
+			 * This is temporary integration logic.
+			 * Later the document model will own
+			 * navigation completely.
+			 */
+			viewer.addEventListener(
+				'cruzflip:modelchange',
+				() => {
+
+					renderCurrentSpread(
+						viewer
+					);
+				}
+			);
+
+			/*
+			 * Re-render the current spread when
+			 * zoom changes.
+			 */
+			viewer.addEventListener(
+				'cruzflip:zoomchange',
+				() => {
+
+					renderCurrentSpread(
+						viewer
+					);
+				}
+			);
+
+			/*
 			 * Hide loading overlay only after
-			 * the initial document render succeeds.
+			 * the first spread is rendered.
 			 */
 			if (loading) {
 
@@ -159,11 +195,6 @@
 
 			/*
 			 * Initialise thumbnails.
-			 *
-			 * For now thumbnails continue to use
-			 * the PDF engine directly. They will be
-			 * connected to the document model in the
-			 * next integration step.
 			 */
 			if (
 				window.CruzFlip.CFThumbnails
@@ -178,10 +209,6 @@
 
 			/*
 			 * Initialise toolbar.
-			 *
-			 * For now toolbar continues to use
-			 * the PDF engine directly. We will move
-			 * navigation to the document model next.
 			 */
 			if (
 				window.CruzFlip.CFToolbar
@@ -215,8 +242,141 @@
 	}
 
 	/**
-	 * Display an error message inside
-	 * the loading element.
+	 * Render the spread currently selected
+	 * by the document model.
+	 *
+	 * @param {HTMLElement} viewer
+	 */
+	async function renderCurrentSpread(
+		viewer
+	) {
+
+		if (
+			!viewer.cruzFlip ||
+			!viewer.cruzFlip.model ||
+			!viewer.cruzFlip.renderer
+		) {
+			return;
+		}
+
+		if (
+			viewer.cruzFlip.renderingSpread
+		) {
+			return;
+		}
+
+		const model =
+			viewer.cruzFlip.model;
+
+		const renderer =
+			viewer.cruzFlip.renderer;
+
+		if (
+			typeof model.getCurrentSpread !==
+			'function'
+		) {
+
+			console.error(
+				'CruzFlip: Document model does not provide getCurrentSpread().'
+			);
+
+			return;
+		}
+
+		const spread =
+			model.getCurrentSpread();
+
+		if (!spread) {
+			return;
+		}
+
+		viewer.cruzFlip.renderingSpread =
+			true;
+
+		try {
+
+			const renderedSpread =
+				await renderer.renderSpread(
+					spread
+				);
+
+			if (
+				renderedSpread &&
+				!renderedSpread.stale
+			) {
+
+				renderer.showSpread(
+					renderedSpread
+				);
+			}
+
+		} catch (error) {
+
+			console.error(
+				'CruzFlip spread rendering error:',
+				error
+			);
+
+		} finally {
+
+			viewer.cruzFlip.renderingSpread =
+				false;
+		}
+	}
+
+	/**
+	 * Synchronise document model state
+	 * from the current PDF engine page.
+	 *
+	 * This is temporary while the toolbar
+	 * still uses engine navigation.
+	 *
+	 * @param {HTMLElement} viewer
+	 */
+	function syncModelFromEngine(
+		viewer
+	) {
+
+		if (
+			!viewer.cruzFlip ||
+			!viewer.cruzFlip.model ||
+			!viewer.cruzFlip.engine
+		) {
+			return;
+		}
+
+		const model =
+			viewer.cruzFlip.model;
+
+		const engine =
+			viewer.cruzFlip.engine;
+
+		if (
+			typeof model.goToPage !==
+			'function'
+		) {
+			return;
+		}
+
+		const currentPage =
+			engine.getCurrentPage();
+
+		if (
+			typeof model.getCurrentPage ===
+				'function' &&
+			model.getCurrentPage() ===
+				currentPage
+		) {
+			return;
+		}
+
+		model.goToPage(
+			currentPage
+		);
+	}
+
+	/**
+	 * Display an error message.
 	 *
 	 * @param {HTMLElement} viewer
 	 * @param {string} message
@@ -243,8 +403,7 @@
 	}
 
 	/**
-	 * Initialise all CruzFlip viewers
-	 * on the current page.
+	 * Initialise all CruzFlip viewers.
 	 */
 	function init() {
 

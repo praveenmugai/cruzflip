@@ -296,10 +296,12 @@
 
 			this.scale = scale;
 
-			await this.renderPage(
-				this.currentPage
-			);
-
+			/*
+			 * Rendering is now handled by the
+			 * Page Renderer.
+			 *
+			 * Do NOT call renderPage() here.
+			 */
 			this.emitZoomChange();
 		};
 
@@ -333,6 +335,9 @@
 
 	/**
 	 * Fit current page to available width.
+	 *
+	 * Calculates the scale only.
+	 * Actual rendering is handled by the Page Renderer.
 	 */
 	CFPDFEngine.prototype.fitWidth =
 		async function () {
@@ -381,10 +386,11 @@
 
 			this.scale = scale;
 
-			await this.renderPage(
-				this.currentPage
-			);
-
+			/*
+			 * Rendering is handled by the
+			 * Page Renderer through the
+			 * zoomchange event.
+			 */
 			this.emitZoomChange();
 		};
 
