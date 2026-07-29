@@ -160,11 +160,21 @@
 			 */
 			viewer.addEventListener(
 				'cruzflip:modelchange',
-				() => {
+				async () => {
 
-					renderCurrentSpread(
-						viewer
-					);
+					try {
+
+						await viewer.cruzFlip.engine.fitWidth();
+
+					} catch (error) {
+
+						console.error(
+							'CruzFlip spread fit error:',
+							error
+						);
+
+					}
+
 				}
 			);
 

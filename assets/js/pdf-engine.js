@@ -334,10 +334,8 @@
 		};
 
 	/**
-	 * Fit current page to available width.
-	 *
-	 * Calculates the scale only.
-	 * Actual rendering is handled by the Page Renderer.
+	 * Fit the current page or spread completely
+	 * inside the available viewer area.
 	 */
 	CFPDFEngine.prototype.fitWidth =
 		async function () {
@@ -345,16 +343,6 @@
 			if (!this.pdf) {
 				return;
 			}
-
-			const page =
-				await this.pdf.getPage(
-					this.currentPage
-				);
-
-			const baseViewport =
-				page.getViewport({
-					scale: 1
-				});
 
 			const container =
 				this.container.querySelector(
@@ -368,31 +356,187 @@
 			const availableWidth =
 				container.clientWidth;
 
-			if (!availableWidth) {
+			const availableHeight =
+				container.clientHeight;
+
+			if (
+				!availableWidth ||
+				!availableHeight
+			) {
 				return;
 			}
 
-			let scale =
-				availableWidth /
-				baseViewport.width;
+			/*
+			 * Determine whether we are displaying
+			 * one page or a two-page spread.
+			 */
+			const model =
+				this.container.cruzFlip &&
+				this.container.cruzFlip.model
+					? this.container.cruzFlip.model
+					: null;
 
-			scale = Math.max(
-				this.minScale,
-				Math.min(
-					scale,
-					this.maxScale
-				)
-			);
+			let pageCount = 1;
 
-			this.scale = scale;
+			if (
+				model &&
+				typeof model.getCurrentSpread ===
+					'function'
+			) {
+
+				const spread =
+					model.getCurrentSpread();
+
+				if (
+					spread &&
+					spread.left &&
+					spread.right &&
+					!model.mobile
+				) {
+					pageCount = 2;
+				}
+			}
 
 			/*
-			 * Rendering is handled by the
-			 * Page Renderer through the
-			 * zoomchange event.
+			 * Get the actual PDF page dimensions
+			 * at scale 1.
+			 */
+			const page =
+				await this.pdf.getPage(
+					this.currentPage
+				);
+
+			const viewport =
+				page.getViewport({
+					scale: 1
+				});
+
+			if (
+				!viewport.width ||
+				!viewport.height
+			) {
+				return;
+			}
+
+			/*
+			 * Calculate the maximum scale that
+			 * fits horizontally.
+			 *
+			 * For a spread, two pages share the
+			 * available width.
+			 */
+			const widthScale =
+				availableWidth /
+				(
+					viewport.width *
+					pageCount
+				);
+
+			/*
+			 * Calculate the maximum scale that
+			 * fits vertically.
+			 */
+			const heightScale =
+				availableHeight /
+				viewport.height;
+
+			/*
+			 * Use whichever constraint is smaller.
+			 *
+			 * This guarantees the complete page
+			 * or spread remains visible.
+			 */
+			let scale =
+				Math.min(
+					widthScale,
+					heightScale
+				);
+
+			scale =
+				Math.max(
+					this.minScale,
+					Math.min(
+						scale,
+						this.maxScale
+					)
+				);
+
+			this.scale =
+				scale;
+
+			/*
+			 * Do not render directly here.
+			 *
+			 * viewer.js will render the current
+			 * spread after the zoomchange event.
 			 */
 			this.emitZoomChange();
 		};
+
+	/**
+	 * Calculate a scale for a target layout width.
+	 *
+	 * @param {number} layoutWidth
+	 * @param {number} pageNumber
+	 * @returns {Promise<number>}
+	 */
+	CFPDFEngine.prototype.getFitScale =
+		async function (
+			layoutWidth,
+			pageNumber
+		) {
+
+			if (!this.pdf) {
+				return this.scale;
+			}
+
+			pageNumber =
+				parseInt(
+					pageNumber,
+					10
+				) || this.currentPage;
+
+			pageNumber =
+				Math.max(
+					1,
+					Math.min(
+						pageNumber,
+						this.pdf.numPages
+					)
+				);
+
+			const page =
+				await this.pdf.getPage(
+					pageNumber
+				);
+
+			const viewport =
+				page.getViewport({
+					scale: 1
+				});
+
+			if (
+				!viewport.width ||
+				!layoutWidth
+			) {
+				return this.scale;
+			}
+
+			let scale =
+				layoutWidth /
+				viewport.width;
+
+			scale =
+				Math.max(
+					this.minScale,
+					Math.min(
+						scale,
+						this.maxScale
+					)
+				);
+
+			return scale;
+		};	
 
 	/**
 	 * Get current page.
@@ -482,7 +626,7 @@
 				)
 			);
 		};
-		
+
 	/**
 	 * Get loaded PDF document.
 	 *
