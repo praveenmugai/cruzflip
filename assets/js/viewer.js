@@ -100,7 +100,7 @@
 				renderer: null,
 
 				stage: stage,
-				
+
 				scene: scene,
 
 				toolbar: null,
@@ -110,6 +110,7 @@
 				renderingSpread: false,
 
 			};
+			scene.stage = stage;
 
 			/*
 			 * Load PDF document.

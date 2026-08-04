@@ -564,23 +564,12 @@
 				);
 			}
 
-			const stage =
-				this.viewer.cruzFlip.stage;
+			const scene =
+				this.viewer.cruzFlip.scene;
 
-			if (stage) {
+			if (scene) {
 
-				const scene =
-					this.viewer.cruzFlip.scene;
-
-				if (scene) {
-
-					scene.replace(
-						spreadContainer
-					);
-
-				}
-
-				stage.mount(
+				scene.replace(
 					spreadContainer
 				);
 
@@ -593,6 +582,7 @@
 				);
 
 			}
+			
 			const viewport =
 				this.canvasContainer.closest(
 					'.cf-viewer__viewport'

@@ -173,9 +173,13 @@ defined( 'ABSPATH' ) || exit;
 
 			<div class="cf-viewer__viewport">
 
-			    <div class="cf-stage">
+			    <div class="cf-reading-desk">
 
-			    </div>
+				    <div class="cf-stage">
+
+				    </div>
+
+				</div>
 
 			</div>
 

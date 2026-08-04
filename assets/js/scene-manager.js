@@ -12,6 +12,11 @@
 
 		this.currentScene = null;
 
+		this.stage =
+			viewer.cruzFlip
+				? viewer.cruzFlip.stage
+				: null;
+
 	}
 
 	/**
@@ -46,7 +51,19 @@
 	CFSceneManager.prototype.replace =
 		function (scene) {
 
+			if (!scene) {
+				return;
+			}
+
 			this.currentScene = scene;
+
+			if (this.stage) {
+
+				this.stage.mount(
+					scene
+				);
+
+			}
 
 		};
 
