@@ -108,6 +108,25 @@ final class Assets {
 			true
 		);
 
+		wp_enqueue_script(
+
+			'cruzflip-scene-manager',
+
+			CRUZFLIP_URL .
+			'assets/js/scene-manager.js',
+
+			array(
+
+				'cruzflip-stage-manager'
+
+			),
+
+			CRUZFLIP_VERSION,
+
+			true
+
+		);
+
 		/*
 		 * CruzFlip Flipbook.
 		 */

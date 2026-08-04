@@ -569,6 +569,17 @@
 
 			if (stage) {
 
+				const scene =
+					this.viewer.cruzFlip.scene;
+
+				if (scene) {
+
+					scene.replace(
+						spreadContainer
+					);
+
+				}
+
 				stage.mount(
 					spreadContainer
 				);

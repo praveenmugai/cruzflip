@@ -81,6 +81,11 @@
 			const stage =
 				new window.CruzFlip.CFStageManager(
 					viewer
+				);
+
+			const scene =
+				new window.CruzFlip.CFSceneManager(
+					viewer
 				);	
 
 			/*
@@ -94,13 +99,15 @@
 
 				renderer: null,
 
+				stage: stage,
+				
+				scene: scene,
+
 				toolbar: null,
 
 				thumbnails: null,
 
 				renderingSpread: false,
-
-				stage: stage
 
 			};
 
