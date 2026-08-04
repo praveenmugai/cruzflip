@@ -24,7 +24,7 @@
 
 		this.canvasContainer =
 			viewer.querySelector(
-				'.cf-viewer__canvas'
+				'.cf-stage'
 			);
 
 		if (!this.canvasContainer) {
@@ -564,9 +564,52 @@
 				);
 			}
 
-			this.canvasContainer.appendChild(
-				spreadContainer
-			);
+			const stage =
+				this.viewer.cruzFlip.stage;
+
+			if (stage) {
+
+				stage.mount(
+					spreadContainer
+				);
+
+			} else {
+
+				this.canvasContainer.innerHTML = '';
+
+				this.canvasContainer.appendChild(
+					spreadContainer
+				);
+
+			}
+			const viewport =
+				this.canvasContainer.closest(
+					'.cf-viewer__viewport'
+				);
+
+			if (viewport) {
+
+				requestAnimationFrame(() => {
+
+					const wrapper =
+						this.canvasContainer;
+
+					const overflowX =
+						spreadContainer.scrollWidth >
+						viewport.clientWidth;
+
+					const overflowY =
+						spreadContainer.scrollHeight >
+						viewport.clientHeight;
+
+					wrapper.classList.toggle(
+						'cf-spread-wrapper--overflow',
+						overflowX || overflowY
+					);
+
+				});
+
+			}
 		};
 
 	/**

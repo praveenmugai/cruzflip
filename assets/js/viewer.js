@@ -78,6 +78,11 @@
 					pdfUrl
 				);
 
+			const stage =
+				new window.CruzFlip.CFStageManager(
+					viewer
+				);	
+
 			/*
 			 * Store initial application state.
 			 */
@@ -93,7 +98,9 @@
 
 				thumbnails: null,
 
-				renderingSpread: false
+				renderingSpread: false,
+
+				stage: stage
 
 			};
 

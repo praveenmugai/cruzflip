@@ -813,6 +813,12 @@
 	overflow: auto;
 
 	box-sizing: border-box;
+	/*position: absolute;
+
+	display: flex;
+	flex-direction: row;
+
+	box-sizing: border-box;*/
 }
 
 .cf-spread__page {
@@ -862,6 +868,47 @@
 	max-width: none;
 	max-height: none;
 	flex: 0 0 auto;
+}
+
+/* =========================================
+ * Viewport
+ * ========================================= */
+
+.cf-viewer__canvas {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+}
+
+.cf-viewer__viewport {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: auto;
+}
+
+.cf-stage {
+	/*position: relative;
+
+	display: flex;
+
+	align-items: center;
+	justify-content: center;
+
+	min-width: 100%;
+	min-height: 100%;*/
+	position: relative;
+
+	min-width: 100%;
+	min-height: 100%;
+}
+
+.cf-stage--overflow {
+
+	align-items: flex-start;
+	justify-content: flex-start;
+
 }
 
 /* =========================================

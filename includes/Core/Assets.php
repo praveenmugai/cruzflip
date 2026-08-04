@@ -96,6 +96,19 @@ final class Assets {
 		);
 
 		/*
+		 * CruzFlip stage manager
+		 */
+		wp_enqueue_script(
+			'cruzflip-stage-manager',
+			CRUZFLIP_URL . 'assets/js/stage-manager.js',
+			array(
+				'cruzflip-page-renderer',
+			),
+			CRUZFLIP_VERSION,
+			true
+		);
+
+		/*
 		 * CruzFlip Flipbook.
 		 */
 		wp_enqueue_script(
