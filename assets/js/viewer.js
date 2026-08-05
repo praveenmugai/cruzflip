@@ -247,6 +247,107 @@
 			}
 
 			/*
+			 * Keyboard navigation.
+			 */
+			viewer.tabIndex = 0;
+
+			viewer.addEventListener(
+			    'keydown',
+			    async function (event) {
+
+			        if (
+			            event.target.tagName === 'INPUT' ||
+			            event.target.tagName === 'TEXTAREA'
+			        ) {
+			            return;
+			        }
+
+			        switch (event.key) {
+
+			            case 'ArrowRight':
+
+			                event.preventDefault();
+
+			                await engine.nextPage();
+
+			                syncModelFromEngine(
+			                    viewer
+			                );
+
+			                await renderCurrentSpread(
+			                    viewer
+			                );
+
+			            break;
+
+			            case 'ArrowLeft':
+
+			                event.preventDefault();
+
+			                await engine.previousPage();
+
+			                syncModelFromEngine(
+			                    viewer
+			                );
+
+			                await renderCurrentSpread(
+			                    viewer
+			                );
+
+			            break;
+
+			            case 'Home':
+
+			                event.preventDefault();
+
+			                await engine.goToPage(1);
+
+			                syncModelFromEngine(
+			                    viewer
+			                );
+
+			                await renderCurrentSpread(
+			                    viewer
+			                );
+
+			            break;
+
+			            case 'End':
+
+			                event.preventDefault();
+
+			                await engine.goToPage(
+			                    engine.getPageCount()
+			                );
+
+			                syncModelFromEngine(
+			                    viewer
+			                );
+
+			                await renderCurrentSpread(
+			                    viewer
+			                );
+
+			            break;
+
+			        }
+
+			    }
+			);
+
+			/*
+			 * Focus viewer so keyboard works.
+			 */
+			viewer.addEventListener(
+			    'mouseenter',
+			    function () {
+
+			        viewer.focus();
+
+			    }
+			);
+
+			/*
 			 * Mark viewer as fully initialised.
 			 */
 			viewer.dataset.initialized =
