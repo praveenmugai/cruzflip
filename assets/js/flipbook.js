@@ -70,8 +70,8 @@
 
 			this.bindEvents();
 
-			await this.renderSpread(
-				this.currentPage
+			this.emit(
+			    'cruzflip:ready'
 			);
 
 			this.initialized = true;
