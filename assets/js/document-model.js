@@ -168,16 +168,42 @@
 			if (this.mobile) {
 
 				return this.nextPage();
+
 			}
 
+			/*
+			 * Cover -> first spread
+			 */
 			if (this.currentPage === 1) {
 
 				return this.goToPage(2);
+
+			}
+
+			/*
+			 * Last left page of the last spread.
+			 */
+			const lastSpreadLeft =
+				(this.totalPages % 2 === 0)
+					? this.totalPages
+					: this.totalPages - 1;
+
+			/*
+			 * Already on the last spread.
+			 */
+			if (
+				this.currentPage >=
+				lastSpreadLeft
+			) {
+
+				return false;
+
 			}
 
 			return this.goToPage(
 				this.currentPage + 2
 			);
+
 		};
 
 	/**
@@ -191,16 +217,31 @@
 			if (this.mobile) {
 
 				return this.previousPage();
+
 			}
 
+			/*
+			 * Already on cover.
+			 */
+			if (this.currentPage === 1) {
+
+				return false;
+
+			}
+
+			/*
+			 * First spread -> cover.
+			 */
 			if (this.currentPage <= 2) {
 
 				return this.goToPage(1);
+
 			}
 
 			return this.goToPage(
 				this.currentPage - 2
 			);
+
 		};
 
 	/**

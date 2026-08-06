@@ -92,6 +92,10 @@
 			 * Store initial application state.
 			 */
 			viewer.cruzFlip = {
+				flipbook:
+					new window.CruzFlip.CFFlipbook(
+						viewer
+					),
 
 				engine: engine,
 
@@ -252,87 +256,122 @@
 			viewer.tabIndex = 0;
 
 			viewer.addEventListener(
-			    'keydown',
-			    async function (event) {
+				'keydown',
+				async function (event) {
 
-			        if (
-			            event.target.tagName === 'INPUT' ||
-			            event.target.tagName === 'TEXTAREA'
-			        ) {
-			            return;
-			        }
+					if (
+						event.target.tagName === 'INPUT' ||
+						event.target.tagName === 'TEXTAREA'
+					) {
+						return;
+					}
 
-			        switch (event.key) {
+					const model =
+						viewer.cruzFlip.model;
 
-			            case 'ArrowRight':
+					switch (event.key) {
 
-			                event.preventDefault();
+						case 'ArrowRight': {
 
-			                await engine.nextPage();
+							event.preventDefault();
 
-			                syncModelFromEngine(
-			                    viewer
-			                );
+							if (
+								model &&
+								model.nextSpread()
+							) {
 
-			                await renderCurrentSpread(
-			                    viewer
-			                );
+								await renderCurrentSpread(
+									viewer
+								);
 
-			            break;
+								viewer.dispatchEvent(
+									new CustomEvent(
+										'cruzflip:modelchange'
+									)
+								);
 
-			            case 'ArrowLeft':
+							}
 
-			                event.preventDefault();
+							break;
+						}
 
-			                await engine.previousPage();
+						case 'ArrowLeft': {
 
-			                syncModelFromEngine(
-			                    viewer
-			                );
+							event.preventDefault();
 
-			                await renderCurrentSpread(
-			                    viewer
-			                );
+							if (
+								model &&
+								model.previousSpread()
+							) {
 
-			            break;
+								await renderCurrentSpread(
+									viewer
+								);
 
-			            case 'Home':
+								viewer.dispatchEvent(
+									new CustomEvent(
+										'cruzflip:modelchange'
+									)
+								);
 
-			                event.preventDefault();
+							}
 
-			                await engine.goToPage(1);
+							break;
+						}
 
-			                syncModelFromEngine(
-			                    viewer
-			                );
+						case 'Home': {
 
-			                await renderCurrentSpread(
-			                    viewer
-			                );
+							event.preventDefault();
 
-			            break;
+							if (
+								model &&
+								model.goToPage(1)
+							) {
 
-			            case 'End':
+								await renderCurrentSpread(
+									viewer
+								);
 
-			                event.preventDefault();
+								viewer.dispatchEvent(
+									new CustomEvent(
+										'cruzflip:modelchange'
+									)
+								);
 
-			                await engine.goToPage(
-			                    engine.getPageCount()
-			                );
+							}
 
-			                syncModelFromEngine(
-			                    viewer
-			                );
+							break;
+						}
 
-			                await renderCurrentSpread(
-			                    viewer
-			                );
+						case 'End': {
 
-			            break;
+							event.preventDefault();
 
-			        }
+							if (
+								model &&
+								model.goToPage(
+									model.getTotalPages()
+								)
+							) {
 
-			    }
+								await renderCurrentSpread(
+									viewer
+								);
+
+								viewer.dispatchEvent(
+									new CustomEvent(
+										'cruzflip:modelchange'
+									)
+								);
+
+							}
+
+							break;
+						}
+
+					}
+
+				}
 			);
 
 			/*

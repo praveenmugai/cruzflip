@@ -317,19 +317,7 @@
 	/**
 	 * Render current spread.
 	 *
-	 * Desktop:
-	 *
-	 *   1 | 2
-	 *   3 | 4
-	 *   5 | 6
-	 *
-	 * Mobile:
-	 *
-	 *   1
-	 *   2
-	 *   3
-	 *
-	 * @param {number} pageNumber Current page.
+	 * @param {number} pageNumber
 	 */
 	CFFlipbook.prototype.renderSpread =
 		async function (pageNumber) {
@@ -338,102 +326,97 @@
 				return;
 			}
 
-			pageNumber =
-				parseInt(
-					pageNumber,
-					10
-				);
+			pageNumber = parseInt(pageNumber, 10);
 
-			if (
-				isNaN(pageNumber) ||
-				pageNumber < 1
-			) {
+			if (isNaN(pageNumber)) {
 				pageNumber = 1;
 			}
 
-			if (
-				pageNumber >
-				this.totalPages
-			) {
-				pageNumber =
-					this.totalPages;
-			}
+			pageNumber = Math.max(
+				1,
+				Math.min(pageNumber, this.totalPages)
+			);
 
-			this.currentPage =
-				pageNumber;
+			this.currentPage = pageNumber;
 
-			if (this.isMobile) {
+			this.container.classList.add(
+				'cf-flipbook--rendering'
+			);
 
-				await this.renderPage(
-					this.rightPage,
-					pageNumber
-				);
+			try {
 
-				this.clearPage(
-					this.leftPage
-				);
+				if (this.isMobile) {
 
-				return;
-			}
-
-			/*
-			 * First page is treated as
-			 * a single cover page.
-			 */
-			if (pageNumber === 1) {
-
-				await this.renderPage(
-					this.rightPage,
-					1
-				);
-
-				this.clearPage(
-					this.leftPage
-				);
-
-				return;
-			}
-
-			/*
-			 * Even page becomes left side.
-			 *
-			 * Example:
-			 * 2 | 3
-			 * 4 | 5
-			 */
-			let left =
-				pageNumber;
-
-			let right =
-				pageNumber + 1;
-
-			if (
-				left % 2 !== 0
-			) {
-
-				left =
-					pageNumber - 1;
-
-				right =
-					pageNumber;
-			}
-
-			await Promise.all([
-				this.renderPage(
-					this.leftPage,
-					left
-				),
-				right <= this.totalPages
-					? this.renderPage(
+					await this.renderPage(
 						this.rightPage,
-						right
-					)
-					: Promise.resolve(
-						this.clearPage(
-							this.rightPage
-						)
-					)
-			]);
+						pageNumber
+					);
+
+					this.clearPage(
+						this.leftPage
+					);
+
+				} else if (pageNumber === 1) {
+
+					await this.renderPage(
+						this.rightPage,
+						1
+					);
+
+					this.clearPage(
+						this.leftPage
+					);
+
+				} else {
+
+					let left =
+						pageNumber;
+
+					let right =
+						pageNumber + 1;
+
+					if (left % 2 !== 0) {
+
+						left--;
+
+						right--;
+
+					}
+
+					await Promise.all([
+
+						this.renderPage(
+							this.leftPage,
+							left
+						),
+
+						right <= this.totalPages
+							? this.renderPage(
+								this.rightPage,
+								right
+							)
+							: Promise.resolve(
+								this.clearPage(
+									this.rightPage
+								)
+							)
+
+					]);
+
+				}
+
+			} finally {
+
+				requestAnimationFrame(() => {
+
+					this.container.classList.remove(
+						'cf-flipbook--rendering'
+					);
+
+				});
+
+			}
+
 		};
 
 	/**
@@ -606,10 +589,7 @@
 	/**
 	 * Go to a page.
 	 *
-	 * This will eventually become the
-	 * central flipbook navigation method.
-	 *
-	 * @param {number} pageNumber Page number.
+	 * @param {number} pageNumber
 	 */
 	CFFlipbook.prototype.goToPage =
 		function (pageNumber) {
@@ -635,12 +615,39 @@
 					)
 				);
 
+			if (
+				pageNumber ===
+				this.currentPage
+			) {
+				return;
+			}
+
+			const direction =
+				pageNumber >
+				this.currentPage
+					? 'next'
+					: 'prev';
+
 			this.currentPage =
 				pageNumber;
+
+			this.container.classList.remove(
+				'cf-flipbook--next',
+				'cf-flipbook--prev'
+			);
+
+			void this.container.offsetWidth;
+
+			this.container.classList.add(
+				direction === 'next'
+					? 'cf-flipbook--next'
+					: 'cf-flipbook--prev'
+			);
 
 			this.engine.goToPage(
 				pageNumber
 			);
+
 		};
 
 	/**

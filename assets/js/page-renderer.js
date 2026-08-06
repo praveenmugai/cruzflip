@@ -515,8 +515,7 @@
 				return;
 			}
 
-			this.canvasContainer.innerHTML =
-				'';
+			this.canvasContainer.innerHTML = '';
 
 			const spreadContainer =
 				document.createElement(
@@ -543,6 +542,7 @@
 				spreadContainer.appendChild(
 					left
 				);
+
 			}
 
 			if (spread.right) {
@@ -562,56 +562,78 @@
 				spreadContainer.appendChild(
 					right
 				);
-			}
-
-			const scene =
-				this.viewer.cruzFlip.scene;
-
-			if (scene) {
-
-				scene.replace(
-					spreadContainer
-				);
-
-			} else {
-
-				this.canvasContainer.innerHTML = '';
-
-				this.canvasContainer.appendChild(
-					spreadContainer
-				);
 
 			}
-			
-			const viewport =
-				this.canvasContainer.closest(
-					'.cf-viewer__viewport'
-				);
 
-			if (viewport) {
+			this.canvasContainer.appendChild(
+				spreadContainer
+			);
 
-				requestAnimationFrame(() => {
+			this.animateSpread(
+				spreadContainer
+			);
 
-					const wrapper =
-						this.canvasContainer;
-
-					const overflowX =
-						spreadContainer.scrollWidth >
-						viewport.clientWidth;
-
-					const overflowY =
-						spreadContainer.scrollHeight >
-						viewport.clientHeight;
-
-					wrapper.classList.toggle(
-						'cf-spread-wrapper--overflow',
-						overflowX || overflowY
-					);
-
-				});
-
-			}
 		};
+
+	/**
+	 * Animate spread transition.
+	 *
+	 * @param {HTMLElement} spread
+	 * @param {String} direction
+	 */
+	CFPageRenderer.prototype.animateSpread =
+		function (
+			spread,
+			direction = 'next'
+		) {
+
+			if (
+				!spread ||
+				!spread.animate
+			) {
+				return;
+			}
+
+			const wrapper =
+				this.canvasContainer;
+
+			wrapper.style.overflow =
+				'hidden';
+
+			const offset =
+				direction === 'next'
+					? 20
+					: -20;
+
+			const animation =
+				spread.animate(
+					[
+						{
+							opacity:0.85,
+							transform:
+								`translate3d(${offset}px,0,0)`
+						},
+						{
+							opacity:1,
+							transform:
+								'translate3d(0,0,0)'
+						}
+					],
+					{
+						duration:160,
+						easing:'ease-out',
+						fill:'both'
+					}
+				);
+
+			animation.onfinish =
+				function(){
+
+					wrapper.style.overflow='';
+
+				};
+
+		};	
 
 	/**
 	 * Clear rendered pages.

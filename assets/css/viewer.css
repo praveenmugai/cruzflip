@@ -902,6 +902,7 @@
 
 	min-width: 100%;
 	min-height: 100%;
+	overflow:hidden;
 }
 
 .cf-stage--overflow {
@@ -934,5 +935,175 @@
 		max-width: 100%;
 		height: auto;
 	}
+
+}
+
+.cf-stage{
+
+	perspective:2200px;
+
+}
+
+.cf-spread{
+
+	transform-origin:center center;
+
+	will-change:
+		transform,
+		opacity;
+
+	backface-visibility:hidden;
+
+}
+
+.cf-flipping .cf-spread{
+
+	animation-duration:.24s;
+
+	animation-fill-mode:both;
+
+	animation-timing-function:cubic-bezier(.22,.61,.36,1);
+
+}
+
+.cf-flip-next .cf-spread{
+
+	animation-name:
+		cfFlipNext;
+
+}
+
+.cf-flip-prev .cf-spread{
+
+	animation-name:
+		cfFlipPrev;
+
+}
+
+@keyframes cfFlipNext{
+
+	0%{
+
+		opacity:.9;
+
+		transform:
+			rotateY(-8deg)
+			translateX(18px)
+			scale(.985);
+
+	}
+
+	100%{
+
+		opacity:1;
+
+		transform:none;
+
+	}
+
+}
+
+@keyframes cfFlipPrev{
+
+	0%{
+
+		opacity:.9;
+
+		transform:
+			rotateY(8deg)
+			translateX(-18px)
+			scale(.985);
+
+	}
+
+	100%{
+
+		opacity:1;
+
+		transform:none;
+
+	}
+
+}
+
+.cf-flipbook__spread{
+
+	transform-style:preserve-3d;
+
+	will-change:
+		transform,
+		opacity;
+
+}
+
+.cf-flipbook--next .cf-flipbook__spread{
+
+	animation:
+		cfBookNext .28s cubic-bezier(.22,.61,.36,1);
+
+}
+
+.cf-flipbook--prev .cf-flipbook__spread{
+
+	animation:
+		cfBookPrev .28s cubic-bezier(.22,.61,.36,1);
+
+}
+
+@keyframes cfBookNext{
+
+	0%{
+
+		transform:
+			perspective(2000px)
+			rotateY(-8deg);
+
+		opacity:.92;
+
+	}
+
+	100%{
+
+		transform:none;
+
+		opacity:1;
+
+	}
+
+}
+
+@keyframes cfBookPrev{
+
+	0%{
+
+		transform:
+			perspective(2000px)
+			rotateY(8deg);
+
+		opacity:.92;
+
+	}
+
+	100%{
+
+		transform:none;
+
+		opacity:1;
+
+	}
+
+}
+
+.cf-flipbook{
+
+	transition:
+		filter .18s ease,
+		opacity .18s ease;
+
+}
+
+.cf-flipbook--rendering{
+
+	filter:brightness(.98);
 
 }

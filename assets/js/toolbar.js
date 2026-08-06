@@ -89,18 +89,20 @@
 
 			if (
 				!model ||
-				typeof model.nextPage !==
+				typeof model.nextSpread !==
 					'function'
 			) {
 
 				console.error(
-					'CruzFlip: Document model nextPage() is not available.'
+					'CruzFlip: Document model nextSpread() is not available.'
 				);
 
 				return;
 			}
 
-			await model.nextPage();
+			if (!model.nextSpread()) {
+				return;
+			}
 
 			this.viewer.dispatchEvent(
 				new CustomEvent(
@@ -122,18 +124,20 @@
 
 			if (
 				!model ||
-				typeof model.previousPage !==
+				typeof model.previousSpread !==
 					'function'
 			) {
 
 				console.error(
-					'CruzFlip: Document model previousPage() is not available.'
+					'CruzFlip: Document model previousSpread() is not available.'
 				);
 
 				return;
 			}
 
-			await model.previousPage();
+			if (!model.previousSpread()) {
+				return;
+			}
 
 			this.viewer.dispatchEvent(
 				new CustomEvent(
